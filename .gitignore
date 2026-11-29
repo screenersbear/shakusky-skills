@@ -1,0 +1,8 @@
+# Local settings stay on the Mac, never on GitHub
+settings.toml
+settings.local.*
+*.local.json
+.env
+.DS_Store
+__pycache__/
+*.pyc

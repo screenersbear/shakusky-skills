@@ -1,0 +1,32 @@
+# shakusky skills
+
+Plugins and scripts that work alongside **Mother**, a private home AI that runs on one Mac. Each piece here
+watches ordinary work in another app (rating photos, cutting video) and writes short lesson notes that Mother
+reads later to learn its owner's taste. Nothing here talks to the internet or to any AI company.
+
+## What's here
+
+| Folder | What it is | Status |
+| --- | --- | --- |
+| `capture-one/` | A Capture One AppleScript that notes ratings, picks and edits as you work. | Not built yet |
+| `resolve/` | A DaVinci Resolve Python script that reads timelines, cuts, markers and grades. | Not built yet |
+| `cull-assist/` | Cull Assist, a Capture One script that tags frames red, yellow or green while culling. | Coming from the Mac |
+| `docs/lesson-format.md` | The shared note format every piece writes. | Done |
+
+## How they talk to Mother
+
+Every piece drops its notes into Mother's inbox folder on the same Mac:
+
+    ~/Library/Application Support/shakusky-brain/connected/inbox/<app-id>.brain.json
+
+The file format is in [`docs/lesson-format.md`](docs/lesson-format.md). Mother sorts the inbox on its own
+time. If Mother is off or not installed, the plugin carries on exactly as before.
+
+## Rules every piece keeps
+
+- Short plain words and small values only: a star count, a pick, a look's name. Never pictures, footage or
+  file contents.
+- No extra clicks or pop-ups while you work.
+- Every kind of note has an on/off switch.
+- Nothing private in this repo: no names, emails, home folder paths, catalog locations, network addresses or keys.
+  Settings like those live in a local settings file that stays off GitHub (see `.gitignore`).
