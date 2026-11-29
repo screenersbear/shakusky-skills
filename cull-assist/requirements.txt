@@ -1,0 +1,5 @@
+mediapipe==1.2.3
+numpy==2.5.4
+pillow==13.0.0
+pytest==9.2.0
+pytest-cov==7.1.0

@@ -1,0 +1,89 @@
+# Cull Assist settings
+#
+# Change a number, save this file, and run "Cull Assist – Sample" from the Scripts menu again to see the effect.
+# Delete a line to bring back its default.
+# Only [faces] changes make the next run measure every shot again. Everything else is applied
+# to the stored measurements, so re-running is quick.
+#
+# Cull Assist only reads your photos. It never moves, renames or deletes them.
+#
+# In Capture One: red = REJECT, yellow = REVIEW (borderline focus or a badly lit face),
+# green = the only KEEP in its burst. Keywords: Cull Assist > Eyes closed and Cull Assist > Burst NN.
+
+[focus]
+# Eye sharpness: variance of the Laplacian over the sharper eye, on whichever face big enough
+# to judge has the sharpest eyes (at a party the biggest face is often a guest in the foreground).
+# Dim faces count up to 6 times sharper, since the same focus measures lower in low light.
+# Higher is sharper. The contact sheet shows every shot's number so you can find your own lines.
+eye_reject_below = 150     # REJECT: the eyes are clearly out of focus
+eye_review_below = 350     # REVIEW: borderline focus
+# Laughing or squinting eyes show too little detail to judge: below this eye ratio (see [eyes])
+# a soft-looking face goes to REVIEW instead of REJECT. Closed eyes aren't judged for focus.
+squint_ratio = 0.20
+
+# Faces narrower than this share of the picture's long side are too small to judge.
+# Those shots, and shots with no face, are judged on centre-weighted sharpness instead.
+min_face_size = 0.035
+
+# Shots with no usable face (details, decor, wide room shots) are never rejected for focus.
+# Below this centre-weighted sharpness they go to REVIEW.
+no_face_review_below = 25
+
+[exposure]
+# Brightness runs from 0 (black) to 255 (white), measured on the camera's preview JPEG.
+black_level = 8            # at or below this a pixel counts as clipped black
+white_level = 250          # at or above this a pixel counts as clipped white
+
+# REJECT as a near-black shot (usually a flash misfire) when both are true:
+misfire_mean_below = 25    # average brightness below this
+misfire_black_pct = 50     # and at least this % of the picture clipped black
+# Misfires that aren't near black are caught in [misfires] below.
+
+# REJECT as unusable when this much is clipped white:
+blown_reject_pct = 75      # % of the whole picture
+face_blown_reject_pct = 50 # % of the main face (the face with the sharpest eyes)
+
+# REVIEW when the main face is badly lit:
+face_blown_review_pct = 15 # % of the main face clipped white
+face_dark_review_mean = 40 # average brightness of the main face below this
+# A face darker than face_dark_review_mean is never rejected for focus, only sent to REVIEW.
+# Deeper skin tones read darker: lower this if it flags well-exposed faces.
+
+[misfires]
+# A shot is a flash misfire when the flash fired on the shots around it and this one is much
+# darker. It's compared with the nearest flash shot before it and after it, taken at the same
+# ISO, shutter speed and aperture, and the darker of the two counts.
+window_seconds = 10.0      # how far apart (in seconds) those flash shots can be
+gap_stops = 2.5            # REJECT when this many stops darker, whatever the camera recorded
+# With a slow shutter a misfire is only a little darker (the room light still shows), so when
+# the camera also recorded that this shot's flash didn't fire, a smaller gap is enough:
+gap_stops_no_flash = 0.5
+
+[eyes]
+# Checked on the main face (the face focus is judged on) and its co-subjects, like the other half
+# of a couple. Closed eyes never change the colour tag; the shot gets the keyword
+# Cull Assist > Eyes closed instead.
+# Eye aspect ratio: eye height divided by width. Open eyes are usually about 0.25 to 0.35.
+closed_below = 0.15
+co_subject_size = 0.8      # other faces at least this share of the main face's size are co-subjects (99 = main face only)
+min_face_size = 0.035      # never check a face smaller than this share of the picture's long side
+
+[bursts]
+# Every shot in a burst of two or more gets the keyword Cull Assist > Burst NN, so you can pick
+# between the usable ones yourself. Green only marks a burst's single KEEP.
+# Shots belong to one burst when they are this close in time...
+max_gap_seconds = 2.0
+# ...and look this alike: 0 = identical, 64 = nothing alike (perceptual hash).
+max_hash_distance = 14
+
+[sample]
+size = 100                 # how many shots the Sample script checks
+runs = 10                  # taken as this many runs of back-to-back shots, so bursts stay together
+
+[faces]
+# Changing these makes the next run measure every shot again.
+min_confidence = 0.75      # how sure the face finder must be (0 to 1)
+detect_size = 1600         # pixels along the long side when looking for faces; bigger finds smaller faces
+
+[speed]
+workers = 0                # shots measured at once; 0 = choose automatically
