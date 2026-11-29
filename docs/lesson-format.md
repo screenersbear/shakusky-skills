@@ -75,7 +75,7 @@ at the end of a session) hands everything over as one file, `<app-id>.brain.json
 
     { "v": 1, "app": { ...app.json... }, "notes": [ ... ], "actions": [ ... ] }
 
-Dropped into `connected/inbox/`, Mother moves its lines into the plugin's folder (skipping any it already has,
+Dropped into `connected/inbox/` (any name ending in `.brain.json`; the scripts here write `<app-id>-<time>.brain.json`, a new file each run), Mother moves its lines into the plugin's folder (skipping any it already has,
 by `at` + `action` + `item`) and moves the file to `inbox/done/`.
 
 ## Checking a plugin (three checks each one passes)

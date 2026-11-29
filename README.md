@@ -8,16 +8,17 @@ reads later to learn its owner's taste. Nothing here talks to the internet or to
 
 | Folder | What it is | Status |
 | --- | --- | --- |
-| `capture-one/` | A Capture One AppleScript that notes ratings, picks and edits as you work. | Not built yet |
-| `resolve/` | A DaVinci Resolve Python script that reads timelines, cuts, markers and grades. | Not built yet |
-| `cull-assist/` | Cull Assist, a Capture One script that tags frames red, yellow or green while culling. | Coming from the Mac |
+| `capture-one/` | A Capture One AppleScript that notes ratings, colour tags, picks and edits as you work. | Built, tested on sample data |
+| `resolve/` | A DaVinci Resolve Python script that reads timelines, cuts, markers and grades. | Built, tested on sample data |
+| `cull-assist/` | Cull Assist, a Capture One script that tags frames red, yellow or green while culling. | Built |
+| `shared/brain_inbox.py` | The one inbox writer the scripts share. | Built |
 | `docs/lesson-format.md` | The shared note format every piece writes. | Done |
 
 ## How they talk to Mother
 
 Every piece drops its notes into Mother's inbox folder on the same Mac:
 
-    ~/Library/Application Support/shakusky-brain/connected/inbox/<app-id>.brain.json
+    ~/Library/Application Support/shakusky-brain/connected/inbox/<app-id>-<time>.brain.json
 
 The file format is in [`docs/lesson-format.md`](docs/lesson-format.md). Mother sorts the inbox on its own
 time. If Mother is off or not installed, the plugin carries on exactly as before.
