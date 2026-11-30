@@ -1,8 +1,9 @@
-# Side A: notes for Mother (spec, not built)
+# Side A: notes for Mother (spec; built 2026-11-30)
 
 Side A is the owner's cassette-and-radio phone app: it records voice and music to "tape" and makes mixes for
-radio. Side A has no code yet. This is the spec its "Notes for Mother" part follows when it is built, so it plugs
-into Mother with nothing to change on Mother's side. Mother already shows a **Side A** row in its Sources view
+radio. This is the spec its "Notes for Mother" part follows, so it plugs into Mother with nothing to change on
+Mother's side. Built in Side A on 2026-11-30 (Settings > Notes for Mother; kinds recordings, mixes and looks; the
+`notes` kind waits until tapes have notes). Mother already shows a **Side A** row in its Sources view
 (waiting until the first note arrives).
 
 It follows `../docs/lesson-format.md` (app id `side-a`), the same pattern as Rough Cut.
