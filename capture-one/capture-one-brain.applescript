@@ -168,14 +168,14 @@ on run
 	set rows to {}
 	repeat with i from 1 to count of vIds
 		set vid to (item i of vIds) as text
-		set rest to {""}
+		set restCells to {""}
 		repeat with j from 1 to count of selectedIds
 			if item j of selectedIds is vid then
-				set rest to item j of selectedCells
+				set restCells to item j of selectedCells
 				exit repeat
 			end if
 		end repeat
-		set row to {my clean(vid), my clean(item i of vNames), my clean(item i of vRatings), my clean(item i of vTags), my clean(item i of vPicks)} & rest
+		set row to {my clean(vid), my clean(item i of vNames), my clean(item i of vRatings), my clean(item i of vTags), my clean(item i of vPicks)} & restCells
 		set end of rows to my joinList(row, tab)
 	end repeat
 
