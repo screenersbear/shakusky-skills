@@ -1,9 +1,33 @@
 # Capture One: Notes for Mother
 
-A Capture One AppleScript (Scripts menu, **Notes for Mother**) that notes the ratings, colour tags, picks and
-edits you make, and hands them to Mother's inbox in the format in `../docs/lesson-format.md`, app id `capture-one`.
+**Notes for Mother** notes the ratings, colour tags, picks and edits you make in Capture One, and hands them to
+Mother's inbox in the format in `../docs/lesson-format.md`, app id `capture-one`.
 
-## What it does each time you run it
+**It runs on its own.** A small background helper (a launchd agent that `install.sh` puts in place) runs it every
+5 minutes while Capture One is open. You never have to run it. It is still in Capture One's Scripts menu for a run
+by hand.
+
+## Running on its own
+
+- Every minute launchd starts `auto-tick.sh`. If Capture One is not open (and no session was open a minute ago), it
+  stops there, before any Python starts: nothing is read, nothing is written, no CPU to speak of.
+- While Capture One is open, `capture_one_auto.py` runs the same read-only pass as the menu item once every interval
+  (5 minutes to start). It skips a tick while Capture One is working hard (exporting or processing) or the last pass
+  is still running, so you never wait on it.
+- On the first tick after Capture One closes, it closes the session. What the last pass read is already in
+  Mother's inbox; changes made in the last minutes before quitting are read the next time Capture One is open, when
+  they still show as changed (a shorter interval narrows that gap).
+- No pop-ups and no focus stealing. macOS asks once, the first time it runs with Capture One open, whether
+  "osascript" may control "Capture One"; after OK it never asks again.
+- The switch and the interval: Mother > Settings > Learning, or
+
+      python3 "~/Library/Application Support/shakusky-skills/capture-one/capture_one_brain.py" auto off
+      python3 "~/Library/Application Support/shakusky-skills/capture-one/capture_one_brain.py" auto on 10
+
+  Both write the same small file in Mother's connected folder (`capture-one/auto.json`). What the helper did last
+  (`capture-one/helper.json`: when it last read, when the last note went) is what Mother shows as connected.
+
+## What one pass does
 
 1. Reads the current collection: every frame's rating, colour tag and pick (one quick read each), and the
    adjustments and styles of the frames you have **selected** (up to 200), so a big catalog stays quick.
@@ -27,11 +51,13 @@ The adjustment names match the ones Mother reads from catalogs (Capture One edit
 
 ## Install
 
-    bash capture-one/install.sh
+    bash capture-one/install.sh          # install or update (the menu item and the helper)
+    bash capture-one/install.sh remove   # take both out
 
 ## Tests
 
     python3 -m unittest discover -s capture-one/tests
 
-The AppleScript compiles against Capture One 16's dictionary (`osacompile`). The Python side is tested with
-made-up collections; a run on a real catalog is the next check.
+The AppleScript compiles against Capture One 16's dictionary (`osacompile`). The Python side, the helper's ticks and
+its switch are tested with made-up collections and a pretend Capture One; a session on a real catalog is the check
+you do by hand (change a few stars and tags, and a note lands in Mother's inbox within one interval).

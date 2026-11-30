@@ -8,7 +8,7 @@ reads later to learn its owner's taste. Nothing here talks to the internet or to
 
 | Folder | What it is | Status |
 | --- | --- | --- |
-| `capture-one/` | A Capture One AppleScript that notes ratings, colour tags, picks and edits as you work. | Built, tested on sample data |
+| `capture-one/` | Notes for Mother: notes ratings, colour tags, picks and edits as you work. Runs on its own every few minutes while Capture One is open (and from its Scripts menu). | Built, tested on sample data |
 | `resolve/` | A DaVinci Resolve Python script that reads timelines, cuts, markers and grades. | Built, tested on sample data |
 | `side-a/` | The spec for Side A's "Notes for Mother" (mixes, recordings, notes; never audio or other people's words). | Spec only: Side A has no code yet |
 | `cull-assist/` | Cull Assist, a Capture One script that tags frames red, yellow or green while culling. | Built |

@@ -1,5 +1,6 @@
 -- Capture One, as you work: notes for Mother.
--- Run it from Capture One's Scripts menu whenever you like (after a cull, after an edit pass).
+-- It runs on its own every few minutes while Capture One is open (capture_one_auto.py, put in place by install.sh),
+-- and from Capture One's Scripts menu whenever you like.
 -- It READS the current collection and changes nothing: ratings, colour tags and picks for every frame, and the
 -- adjustments and styles of the frames you have selected. capture_one_brain.py works out what changed and drops
 -- one file in Mother's inbox. No pop-ups; if Mother is not installed, nothing happens.
@@ -127,6 +128,7 @@ on adjustmentCells(v)
 end adjustmentCells
 
 on run
+	if application "Capture One" is not running then return -- never opens it
 	set helper to POSIX path of (path to application support folder from user domain) & "shakusky-skills/capture-one/capture_one_brain.py"
 	tell application "Capture One"
 		try

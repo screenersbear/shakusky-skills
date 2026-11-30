@@ -14,6 +14,7 @@ Reads only. Nothing is ever changed in Capture One.
     python3 capture_one_brain.py read <file.tsv> <collection name>
     python3 capture_one_brain.py kinds
     python3 capture_one_brain.py switch <kind> on|off
+    python3 capture_one_brain.py auto on|off [minutes]   runs on its own while Capture One is open (capture_one_auto.py)
 """
 import os
 import sys
@@ -25,7 +26,7 @@ import brain_inbox as inbox  # noqa: E402
 
 APP_ID = 'capture-one'
 NAME = 'Capture One'
-BLURB = 'Notes the ratings, colour tags, picks and edits you make in Capture One, each time you run the script.'
+BLURB = 'Notes the ratings, colour tags, picks and edits you make in Capture One, on its own while it is open.'
 KINDS = [
     {'id': 'ratings', 'name': 'Ratings', 'says': 'The star rating you give a frame, and the frame’s file name.'},
     {'id': 'colors', 'name': 'Colour tags', 'says': 'The colour tag you give a frame (1 red to 7 purple).'},
@@ -146,7 +147,10 @@ def run_read(tsv, collection, env=None, clock=None):
     state[key] = remember(state.get(key, {}), now)
     inbox.save_json(os.path.join(own, 'seen.json'), state)
     app = inbox.app_json(APP_ID, NAME, BLURB, KINDS, switches)
-    return inbox.hand_over(app, session_lessons(lines, at), lines, inbox.connected_dir(env), clock)
+    sent = inbox.hand_over(app, session_lessons(lines, at), lines, inbox.connected_dir(env), clock)
+    if sent:  # when the last note went, for Mother's Settings > Learning (capture_one_auto.py reports it)
+        inbox.save_json(os.path.join(own, 'last-note.json'), {'at': at})
+    return sent
 
 
 def run_switch(kind, on, env=None):
@@ -176,7 +180,12 @@ def main(argv, env=None):
     if len(argv) == 3 and argv[0] == 'switch' and argv[2] in ('on', 'off'):
         print(run_switch(argv[1], argv[2] == 'on', env))
         return 0
-    print('Use: read <file.tsv> <collection> | kinds | switch <kind> on|off')
+    if len(argv) in (2, 3) and argv[0] == 'auto' and argv[1] in ('on', 'off'):
+        import capture_one_auto as auto
+        auto.write_settings(on=argv[1] == 'on', minutes=argv[2] if len(argv) == 3 else None, env=env)
+        print(auto.status_text(env))
+        return 0
+    print('Use: read <file.tsv> <collection> | kinds | switch <kind> on|off | auto on|off [minutes]')
     return 2
 
 
