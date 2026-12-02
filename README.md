@@ -12,6 +12,8 @@ reads later to learn its owner's taste. Nothing here talks to the internet or to
 | `resolve/` | A DaVinci Resolve Python script that reads timelines, cuts, markers and grades. | Built, tested on sample data |
 | `side-a/` | The spec for Side A's "Notes for Mother" (mixes, recordings, notes; never audio or other people's words). | Spec only: Side A has no code yet |
 | `cull-assist/` | Cull Assist, a Capture One script that tags frames red, yellow or green while culling. | Built |
+| `terminal/` | Purge mockups (`purge-mockups.mjs`): lists old mockup rounds with their sizes and moves them to the Trash after your yes. `bash terminal/install.sh` copies it to `~/bin`. | Built (moved here from `~/bin`, 2026-12-02) |
+| `hub.json` | What App Hub shows for this repo: its lines into Mother and every script, on the hub's SCRIPTS page. | Done |
 | `shared/brain_inbox.py` | The one inbox writer the scripts share. | Built |
 | `docs/lesson-format.md` | The shared note format every piece writes. | Done |
 

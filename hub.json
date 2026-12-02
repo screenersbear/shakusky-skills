@@ -1,0 +1,110 @@
+{
+  "hub": 1,
+  "id": "scripts",
+  "name": "Scripts",
+  "code": "SC",
+  "color": "#A982A6",
+  "kind": "scripts",
+  "blurb": "Cull Assist, and the Capture One and Resolve notes for Mother.",
+  "app": null,
+  "install": "bash cull-assist/install.sh && bash capture-one/install.sh && bash resolve/install.sh",
+  "version": {
+    "from": "commit"
+  },
+  "parent": null,
+  "mother": [
+    {
+      "folder": "cull-assist",
+      "name": "Cull Assist: picks and reasons"
+    },
+    {
+      "folder": "capture-one",
+      "name": "Capture One notes: ratings, tags, edits"
+    },
+    {
+      "folder": "resolve",
+      "name": "Resolve notes: grades and edits"
+    }
+  ],
+  "motherSettings": {
+    "open": null,
+    "where": "the SCRIPTS page in the hub; Capture One’s own switches are in Scripts > Notes for Mother"
+  },
+  "makes": [
+    "picks",
+    "edits",
+    "grades",
+    "notes"
+  ],
+  "uses": [
+    "photos",
+    "footage"
+  ],
+  "handoffs": [],
+  "runs": [
+    "mac"
+  ],
+  "phone": null,
+  "scripts": [
+    {
+      "id": "cull-assist",
+      "name": "Cull Assist",
+      "program": "Capture One",
+      "does": "First pass on a shoot: picks, colour tags and the reasons.",
+      "source": "cull-assist/capture_one/launcher.applescript",
+      "installed": "~/Library/Scripts/Capture One Scripts/Cull Assist.scpt",
+      "install": "bash cull-assist/install.sh",
+      "feeds": "cull-assist"
+    },
+    {
+      "id": "cull-assist-sample",
+      "name": "Cull Assist – Sample",
+      "program": "Capture One",
+      "does": "Cull Assist on a small sample, to try settings.",
+      "source": "cull-assist/capture_one/launcher.applescript",
+      "installed": "~/Library/Scripts/Capture One Scripts/Cull Assist – Sample.scpt",
+      "install": "bash cull-assist/install.sh",
+      "feeds": "cull-assist"
+    },
+    {
+      "id": "capture-one-notes",
+      "name": "Notes for Mother",
+      "program": "Capture One",
+      "does": "Notes your ratings, colour tags, picks and edits for Mother.",
+      "source": "capture-one/capture-one-brain.applescript",
+      "installed": "~/Library/Scripts/Capture One Scripts/Notes for Mother.scpt",
+      "install": "bash capture-one/install.sh",
+      "feeds": "capture-one"
+    },
+    {
+      "id": "capture-one-auto",
+      "name": "Notes on their own",
+      "program": "Capture One",
+      "does": "Takes the notes by itself every few minutes while Capture One is open.",
+      "source": "capture-one/capture_one_auto.py",
+      "installed": "~/Library/Application Support/shakusky-skills/capture-one/capture_one_auto.py",
+      "install": "bash capture-one/install.sh",
+      "feeds": "capture-one"
+    },
+    {
+      "id": "resolve-notes",
+      "name": "Resolve notes for Mother",
+      "program": "DaVinci Resolve",
+      "does": "Notes the grades and edits on a timeline for Mother (Workspace > Scripts > Utility).",
+      "source": "resolve/resolve_brain.py",
+      "installed": "~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/resolve-brain.py",
+      "install": "bash resolve/install.sh",
+      "feeds": "resolve"
+    },
+    {
+      "id": "purge-mockups",
+      "name": "Purge mockups",
+      "program": "Terminal",
+      "does": "Lists mockup rounds older than 30 days with their sizes; moves them to the Trash after your yes.",
+      "source": "terminal/purge-mockups.mjs",
+      "installed": "~/bin/purge-mockups.mjs",
+      "install": "bash terminal/install.sh",
+      "feeds": null
+    }
+  ]
+}
