@@ -5,7 +5,7 @@
   "code": "SC",
   "color": "#A982A6",
   "kind": "scripts",
-  "blurb": "Cull Assist, and the Capture One and Resolve notes for Mother.",
+  "blurb": "Cull Assist, the Capture One and Resolve notes for Mother, and the Resolve dead footage tools.",
   "app": null,
   "install": "bash cull-assist/install.sh && bash capture-one/install.sh && bash resolve/install.sh",
   "version": {
@@ -40,7 +40,9 @@
     "photos",
     "footage"
   ],
-  "handoffs": [],
+  "handoffs": [
+    "{drive}/Resolve Dead Footage Tools/HANDOFF.md"
+  ],
   "runs": [
     "mac"
   ],
@@ -104,6 +106,46 @@
       "source": "terminal/purge-mockups.mjs",
       "installed": "~/bin/purge-mockups.mjs",
       "install": "bash terminal/install.sh",
+      "feeds": null
+    },
+    {
+      "id": "dead-cut-bad-footage-from-timeline",
+      "name": "Cut Bad Footage from Timeline",
+      "program": "DaVinci Resolve",
+      "does": "Splits a timeline into the good parts and a review timeline of the unusable footage.",
+      "source": "resolve-dead-footage/Cut Bad Footage from Timeline.lua",
+      "installed": "~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/Cut Bad Footage from Timeline.lua",
+      "install": "bash resolve-dead-footage/install.sh",
+      "feeds": null
+    },
+    {
+      "id": "dead-cut-dead-air-from-timeline",
+      "name": "Cut Dead Air from Timeline",
+      "program": "DaVinci Resolve",
+      "does": "Cuts the silences (and ums, if asked) into a tightened timeline and a review one.",
+      "source": "resolve-dead-footage/Cut Dead Air from Timeline.lua",
+      "installed": "~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/Cut Dead Air from Timeline.lua",
+      "install": "bash resolve-dead-footage/install.sh",
+      "feeds": null
+    },
+    {
+      "id": "dead-make-highlight-reel",
+      "name": "Make Highlight Reel",
+      "program": "DaVinci Resolve",
+      "does": "Cuts a timeline down to a reel of 15 seconds to 5 minutes, balanced across the scenes.",
+      "source": "resolve-dead-footage/Make Highlight Reel.lua",
+      "installed": "~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/Make Highlight Reel.lua",
+      "install": "bash resolve-dead-footage/install.sh",
+      "feeds": null
+    },
+    {
+      "id": "dead-make-vertical-timeline",
+      "name": "Make Vertical Timeline",
+      "program": "DaVinci Resolve",
+      "does": "A 9:16 copy of a timeline, every clip reframed to follow the subject.",
+      "source": "resolve-dead-footage/Make Vertical Timeline.lua",
+      "installed": "~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/Make Vertical Timeline.lua",
+      "install": "bash resolve-dead-footage/install.sh",
       "feeds": null
     }
   ]

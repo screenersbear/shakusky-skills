@@ -1,0 +1,135 @@
+CUT BAD FOOTAGE FROM TIMELINE (and three more scripts, below)
+for DaVinci Resolve (free or Studio)
+
+Checks every clip on a timeline for unusable stretches and builds two new timelines:
+  "<your timeline> - Bad Cuts - Good"              the usable parts, in order, with a red
+                                                  marker at each cut
+  "<your timeline> - Bad Cuts - Removed (Review)"  everything removed, each piece marked with why
+
+It looks for: lens cap / black, blurry or out of focus, shaky camera moves, blown out
+(mostly white) frames, camera left rolling, damaged frames, and accidental 1-second clips.
+Long still shots with someone in them or talking (interviews, tripod portraits) are kept.
+Anything you mark green is never cut (see USE). Your original timeline is left as it is and
+nothing is ever deleted.
+
+
+WHAT YOU NEED
+- A Mac (Apple Silicon or Intel) on macOS 12 or later.
+- DaVinci Resolve. Tested on Resolve 21.
+- Footage your Mac can play: H.264, H.265 or ProRes in .mov or .mp4 files
+  (Fuji, Sony, Canon MP4, Panasonic, DJI, iPhone...). Blackmagic RAW, RED and camera
+  RAW files can't be checked; those clips are left in the Good timeline untouched.
+It doesn't work in Resolve on Windows.
+
+
+INSTALL
+1. Double-click "Install Cut Bad Footage.command".
+   If your Mac says it can't be opened: open System Settings > Privacy & Security,
+   scroll down and click "Open Anyway", then double-click it again.
+   (Or open Terminal, type  bash  and a space, drag the file into the window, press Return.)
+2. Restart DaVinci Resolve if it was open.
+
+
+USE
+1. Put your clips on video track V1 of a timeline and open that timeline.
+2. Workspace > Scripts > Cut Bad Footage from Timeline.
+3. It asks one question, with a tick box: "Expect long clips".
+   Left unticked, a shot that holds still for 2 minutes or more is cut, unless someone is in
+   it or talking (those are always kept, like interviews and tripod portraits).
+   Ticked, no shot is cut just for holding still: for long shots with nobody in them, like
+   scenery, products or a locked-off wide.
+   Either way, a still shot of nothing (pointed at the floor or a wall, inside a bag) is cut.
+   Your answer is offered first next time.
+   To protect something from being cut, mark it green before running it. A whole clip:
+   right-click it on the timeline > Clip Color > Green. One moment: put the playhead on it,
+   press M, double-click the marker and set its color to Green; whatever would have been cut
+   around that moment stays in. Green markers on clips in the media pool count too.
+4. A progress window shows while it checks (with a Cancel button). The first check of new
+   footage takes about a second per clip; running it again on the same clips is instant.
+5. A summary pops up when it's done, including which long still shots it kept and why.
+   Play through "- Bad Cuts - Removed (Review)" to double-check: anything it got wrong is easy to drag back.
+
+
+ALSO INCLUDED: MAKE VERTICAL TIMELINE
+Workspace > Scripts > Make Vertical Timeline makes "<your timeline> - Vertical": a copy with
+the same clips on the same tracks, but vertical (1920x1080 becomes 1080x1920). Each video clip
+is set to fill the frame and follows the person (or, with nobody in shot, whatever stands out
+most) with Position keyframes: the red-diamond keyframes in Inspector > Transform > Position.
+- Your original timeline isn't changed.
+- To change the follow: select a clip, open the Inspector, and move, add or delete Position
+  keyframes like any others (or drag the clip in the viewer at a keyframe). Zoom below 1 shows
+  more of the shot. No Fusion is used.
+- How it's made: Resolve's scripting can't add Inspector keyframes, so the script exports your
+  timeline as a Final Cut XML file, adds the keyframes and imports it back. Each clip's grade,
+  clip colours, markers, disabled clips and track names are copied over from the original.
+  A timeline grade (Color page, node editor set to Timeline) can't be: copy its nodes from the
+  original (Cmd+C) and paste them into the vertical copy's Timeline nodes (Cmd+V); the summary
+  reminds you. Fusion effects, titles and other Resolve-only effects don't come across either;
+  the summary lists anything missing.
+  (Importing would also switch your project's resolution to vertical; the script puts it back.)
+- Photos and clips that are already vertical are left as they were.
+- For the sharpest result export it at 1080x1920. A 4K clip fills 1080x1920 with about a third
+  of its width, so a 2160x3840 export would be enlarged.
+
+
+ALSO INCLUDED: MAKE HIGHLIGHT REEL
+Workspace > Scripts > Make Highlight Reel asks how long the reel should be (15 seconds to
+5 minutes) and how long each shot should be (Automatic, or 1 to 5 seconds), then builds
+"<your timeline> - Highlight 30s" (or 2m, etc.) from the clips on track V1, plus
+"<your timeline> - Highlight 30s - Left Out" with everything the reel didn't use:
+- It groups the clips into scenes (a long pause between recordings, or a change of place
+  and look) and shares the time equally between them. A scene without enough good,
+  different-looking moments gives its share to the others.
+- It skips dead footage (same checks as Cut Bad Footage), so it works on a raw timeline or
+  on a "- Bad Cuts - Good" one, and avoids near-identical shots.
+- It mixes shot sizes: within each scene it takes close-ups, medium shots and wides in turn,
+  judged by how big the person is in frame, as long as that doesn't mean a clearly weaker
+  moment. The summary says how many of each it used.
+- Automatic shot length: 1.5s for 15 seconds, 2s up to 45 seconds, 2.5s up to 2 minutes,
+  3s beyond. Shots run in shoot order and the reel is always exactly the length you pick:
+  every shot gets an equal share, so when the length doesn't divide evenly (45 seconds of
+  2s shots), shots are up to a quarter second shorter or longer than picked. Each shot's clip
+  is coloured by its scene (blue, orange, purple, yellow...; the summary says which is which).
+  Green is never used, as it means "must-have". The camera sound comes along: mute A1 to put
+  music under it.
+- Long reels that run out of distinct moments fill up with similar-looking ones; the summary
+  says how many. Your last choices are offered first next time.
+- Must-haves: mark them GREEN before running it (the pop-up reminds you and says how many
+  green marks it found; its "Mark green first" button shows how).
+  A whole clip: right-click it on the timeline > Clip Color > Green. Its best moment goes in.
+  One moment: put the playhead on it, press M to add a marker, double-click the marker and set
+  its color to Green. That moment goes in, centred on the marker. Green markers on clips in
+  the media pool or source viewer count too. Marked shots always go in and count toward their
+  scene's share; highlight-last-run.log lists them.
+- The Left Out timeline has the rest of every clip, in shoot order and coloured by scene like
+  the reel, so you can see what was skipped and drag anything you miss into the reel.
+  Bits shorter than half a second between two reel shots are left off it.
+- Want it vertical too? Run Make Vertical Timeline on the reel.
+
+
+ALSO INCLUDED: CUT DEAD AIR FROM TIMELINE
+Workspace > Scripts > Cut Dead Air from Timeline asks "Silences only" or "Silences and ums",
+then listens to the clips on track V1 (their own camera sound, no transcription) and builds
+"<your timeline> - Dead Air - Tightened" plus "<your timeline> - Dead Air - Removed (Review)"
+with every cut marked
+(blue = silence, red = um).
+- Pauses longer than 0.6s are cut, keeping a little either side so words aren't clipped.
+- Ums are found by sound: a voice holding one pitch and tone longer than a normal syllable.
+  Long ones are caught; quick ones are missed, and a stretched word ("sooo") or a held note
+  in background music can be caught too, so check the review timeline.
+- Clips without clear talking, or without sound, are kept whole.
+- Every cut is a jump cut on video; it suits voiceovers, podcasts and talking heads covered
+  with B-roll.
+
+
+ADJUSTING IT
+Too strict or not strict enough? Edit this file (every line is explained inside):
+  ~/Library/Application Support/Dead Footage Tools/settings.txt
+In Finder: Go > Go to Folder... and paste that path.
+
+
+UNINSTALL
+Delete the folder ~/Library/Application Support/Dead Footage Tools, and these four files in
+~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility:
+  Cut Bad Footage from Timeline.lua, Make Vertical Timeline.lua, Make Highlight Reel.lua,
+  Cut Dead Air from Timeline.lua

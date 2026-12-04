@@ -6,3 +6,6 @@ settings.local.*
 .DS_Store
 __pycache__/
 *.pyc
+
+# Resolve dead footage tools: package.sh builds the share zips here
+resolve-dead-footage/dist/

@@ -1,0 +1,88 @@
+# Cut Bad Footage settings. Change a number, save, and run the script again.
+# Brightness is 0 (black) to 255 (white). Delete a line to go back to its default.
+
+# How many frames per second get checked.
+samples_per_second = 8
+
+# Black / lens cap: this share of the frame darker than black_level.
+black_level = 28
+black_fraction = 0.97
+black_min_seconds = 0.5
+
+# Blown out: this share of the frame brighter than white_level.
+# The minimum length keeps single strobe flashes from being cut.
+white_level = 250
+white_fraction = 0.80
+white_min_seconds = 1.0
+
+# Blurry: fine detail in the sharpest part of the frame below blur_absolute.
+# Lower it if good soft-focus shots get cut; raise it to catch more soft shots.
+# blur_relative (0 = off) also cuts frames much softer than the clip's sharpest moments.
+blur_absolute = 150
+blur_relative = 0
+blur_min_seconds = 1.0
+
+# Shaky / camera being moved: fast AND jerky movement, in frame widths per second.
+# Smooth pans are fast but not jerky, so they're kept.
+shake_speed = 0.9
+shake_jerk = 0.9
+shake_min_seconds = 0.75
+
+# Camera left rolling: nothing moving (average change below static_change), and either
+# featureless (contrast below dull_contrast), black or blurry for static_dull_seconds,
+# or anything at all for static_any_seconds. static_any_seconds is long so tripod shots aren't cut.
+# A still stretch with someone in shot (or, unless it's featureless, someone talking) is never
+# cut (Mac only). Ticking "Expect long clips" when you run it turns static_any_seconds off.
+static_change = 1.2
+static_dull_seconds = 5
+static_any_seconds = 120
+dull_contrast = 10
+
+# Fumbles right at the start or end of a clip only need to last this long to be cut.
+edge_min_seconds = 0.125
+
+# Whole clips shorter than this are treated as accidental recordings.
+short_clip_seconds = 1.5
+
+# Good bits shorter than this between two cuts get cut too; cuts closer than merge_gap join up.
+min_good_seconds = 1.0
+merge_gap_seconds = 0.5
+
+# Highlight reels (Make Highlight Reel). A new scene starts after a pause between recordings
+# longer than scene_gap_minutes, or a pause over scene_short_gap_minutes plus a change of look
+# bigger than scene_look_change (0 = identical, 1 = completely different).
+scene_gap_minutes = 15
+scene_short_gap_minutes = 3
+scene_look_change = 0.25
+# Shots that look more alike than this (0-1) count as repeats; lower it to get more variety.
+duplicate_similarity = 0.9
+# Shot sizes, from how tall the biggest face is as a share of the frame height: a close-up from
+# size_close_face up, wide below size_wide_face (or anyone seen head to toe), medium in between.
+# Each scene takes the sizes in turn when the best moment of that size scores within
+# size_variety_leeway (0-1) of the best moment overall; 0 turns the mixing off, raise it for more.
+size_close_face = 0.25
+size_wide_face = 0.13
+size_variety_leeway = 0.15
+# "No limit (trim)": a clip's usable footage splits into moments wherever the picture has changed
+# by more than trim_moment_change (0-1) from how the moment began. A moment that looks more alike
+# than trim_repeat_similarity (0-1) to a better one already kept, at the same shot size, is a
+# repeat and goes (lower it to cut more). A picture that holds for longer than trim_max_seconds
+# keeps only its best trim_max_seconds. Moments with a voice through at least trim_talking (0-1)
+# of them stay whole; 1 turns that off.
+trim_moment_change = 0.15
+trim_repeat_similarity = 0.9
+trim_max_seconds = 6
+trim_talking = 0.4
+
+# Dead air and ums (Cut Dead Air from Timeline). Quiet is judged against each clip's own
+# speech level. Pauses longer than silence_min_seconds are cut, keeping silence_pad_seconds
+# each side so words aren't clipped. Clips with less voice than speech_min_voiced (0-1) are
+# treated as having no talking and left alone.
+silence_min_seconds = 0.6
+silence_pad_seconds = 0.15
+speech_min_voiced = 0.08
+# An "um" holds one pitch (within um_pitch_spread semitones) and one tone for at least
+# um_min_seconds. Raise um_min_seconds or lower um_pitch_spread if real words get cut.
+um_min_seconds = 0.3
+um_pitch_spread = 0.8
+um_steadiness = 1.0

@@ -1,0 +1,74 @@
+CUT BAD FOOTAGE FROM TIMELINE
+for DaVinci Resolve on Windows (free or Studio)
+
+Checks every clip on a timeline for unusable stretches and builds two new timelines:
+  "<your timeline> - Bad Cuts - Good"              the usable parts, in order, with a red
+                                                  marker at each cut
+  "<your timeline> - Bad Cuts - Removed (Review)"  everything removed, each piece marked with why
+
+It looks for: lens cap / black, blurry or out of focus, shaky camera moves, blown out
+(mostly white) frames, camera left rolling, and accidental 1-second clips.
+Your original timeline is left as it is and nothing is ever deleted.
+
+This Windows version is new and hasn't been tried on a Windows PC yet, so please report
+anything odd (see "Something wrong?" at the bottom).
+
+
+WHAT YOU NEED
+- Windows 10 or 11 (64-bit).
+- DaVinci Resolve, opened at least once.
+- Footage FFmpeg can read: almost every camera's .mov, .mp4 and .mxf files.
+  Blackmagic RAW and RED files can't be checked; those clips are left in the Good timeline.
+
+
+INSTALL
+1. Right-click the zip > Extract All.
+2. In the unzipped folder, double-click "Install Cut Bad Footage.bat".
+   If Windows says "Windows protected your PC": click "More info", then "Run anyway".
+   (The program isn't from a registered publisher, that's all.)
+3. Restart DaVinci Resolve if it was open.
+
+
+USE
+1. Put your clips on video track V1 of a timeline and open that timeline.
+2. Workspace > Scripts > Cut Bad Footage from Timeline.
+3. It asks "Expect long clips (interviews, tripod shots)?"
+   Yes: no shot is cut just for holding still, however long it runs.
+   No: a shot that holds still for 2 minutes or more is cut.
+   Either way, a still shot of nothing (pointed at the floor or a wall, inside a bag) is cut.
+   Your answer is offered first next time. Pick Yes for any shoot with interviews or long
+   tripod shots: unlike the Mac version, this one can't tell when someone is in shot.
+   To protect something from being cut, mark it green before running it. A whole clip:
+   right-click it on the timeline > Clip Color > Green. One moment: put the playhead on it,
+   press M, double-click the marker and set its color to Green; whatever would have been cut
+   around that moment stays in. Green markers on clips in the media pool count too.
+4. A black window shows its progress while it checks. Closing that window cancels.
+   The first check of new footage takes a while for 4K (every frame has to be decoded),
+   so start it and go grab a coffee. Running it again on the same clips is instant.
+5. A summary pops up when it's done. Play through "- Bad Cuts - Removed (Review)" to double-check:
+   anything it got wrong is easy to drag back.
+
+
+ADJUSTING IT
+Too strict or not strict enough? Edit this file with Notepad (every line is explained inside):
+  %APPDATA%\Dead Footage Tools\settings.txt
+Paste that path into File Explorer's address bar to open it.
+
+
+SOMETHING WRONG?
+After each run, the details are saved here. Send that file to whoever gave you this:
+  %APPDATA%\Dead Footage Tools\last-run.log
+If the menu item never shows up, check this file exists:
+  %APPDATA%\Blackmagic Design\DaVinci Resolve\Support\Fusion\Scripts\Utility\Cut Bad Footage from Timeline.lua
+
+
+UNINSTALL
+Delete these two:
+  %APPDATA%\Dead Footage Tools
+  %APPDATA%\Blackmagic Design\DaVinci Resolve\Support\Fusion\Scripts\Utility\Cut Bad Footage from Timeline.lua
+
+
+INCLUDED SOFTWARE
+This includes FFmpeg (https://ffmpeg.org), licensed under the LGPL version 2.1 or later;
+see "FFmpeg LICENSE.txt". It's the unmodified LGPL build from
+https://github.com/BtbN/FFmpeg-Builds, where its source and build scripts are available.
