@@ -124,3 +124,16 @@ def test_colour_key_explains_every_count():
     assert key[0].startswith("1 star 1,210: usable") and key[1].startswith("Orange 101: maybe")
     assert key[2].startswith("Purple 418: misfire") and "145 bursts" in key[3] and key[3].startswith("Blue 190")
     assert not any(line.startswith(("Red", "Yellow", "Green")) for line in key)
+
+
+def test_log_to_file_sends_its_output_to_the_log(tmp_path, monkeypatch):
+    moved = []
+    out = cull_assist.to_log(tmp_path / "Logs" / "Cull Assist.log", lambda fd, to: moved.append(to))
+    assert moved == [1, 2] and out.name.endswith("Cull Assist.log")
+    out.close()
+    monkeypatch.setattr(cull_assist, "LOG_FILE", tmp_path / "x.log")
+    monkeypatch.setattr(cull_assist, "to_log", lambda path: moved.append(path))
+    monkeypatch.setattr(cull_assist.macos, "take_lock", lambda: False)
+    assert cull_assist.main(["folder", "--log-to-file"]) == 1
+    assert moved[-1] == tmp_path / "x.log"
+    assert cull_assist.parse_args(["f"]).log_to_file is False

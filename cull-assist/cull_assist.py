@@ -9,6 +9,7 @@ Capture One marks (1 stars, orange, purple, blue; never red or yellow), and cont
 """
 
 import argparse
+import os
 import re
 import sys
 import time
@@ -33,6 +34,8 @@ def parse_args(argv):
     p.add_argument("--apply-tags", action="store_true", help="set the marks in Capture One when done: 1 stars and orange, purple, blue")
     p.add_argument("--notify", action="store_true", help="show a popup with the counts when done")
     p.add_argument("--open", action="store_true", help="open the contact sheet when done")
+    p.add_argument("--log-to-file", action="store_true",
+                   help="write everything it says to the log file, not to whoever started it (Mother, at night)")
     p.add_argument("--no-open", action="store_true", help=argparse.SUPPRESS)  # for tests
     args = p.parse_args(argv)
     if bool(args.folder) == bool(args.files_from):
@@ -132,8 +135,22 @@ def how_long(seconds):
     return f"{seconds / 60:.0f} minutes"
 
 
+def to_log(path, dup2=os.dup2):
+    """Sends this run's output (and anything it starts) to the log, as the Capture One launcher's nohup does, so it
+    runs on when whoever started it goes away."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    out = open(path, "a", encoding="utf-8")
+    sys.stdout.flush()
+    sys.stderr.flush()
+    dup2(out.fileno(), 1)
+    dup2(out.fileno(), 2)
+    return out
+
+
 def main(argv=None):
     args = parse_args(argv if argv is not None else sys.argv[1:])
+    if args.log_to_file:
+        to_log(LOG_FILE)
     if not macos.take_lock():
         if args.notify:
             macos.popup("Cull Assist is already running", "Another check is still going. Try again when its popup appears.")
