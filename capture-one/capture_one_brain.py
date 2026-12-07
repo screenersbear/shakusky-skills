@@ -89,10 +89,21 @@ def edit_context(settings, styles):
     return context
 
 
-def changes(seen, now, at, known):
+def cull_marks(env=None):
+    """The marks Cull Assist set (rating-guide.md): { 'stars': names it gave 1 star, 'tags': {name: colour} }.
+    They are Mother's own suggestions, not his choices, so they are never handed to her as his."""
+    where = (env or os.environ).get('CULL_ASSIST_DIR') or os.path.join(os.path.expanduser('~'), 'Library', 'Application Support', 'Cull Assist')
+    tags = inbox.load_json(os.path.join(where, 'tag_state.json'), {})
+    stars = inbox.load_json(os.path.join(where, 'star_state.json'), {})
+    return {'stars': {os.path.basename(path) for path in stars}, 'tags': {os.path.basename(path): tag for path, tag in tags.items()}}
+
+
+def changes(seen, now, at, known, marks=None):
     """The action lines for what changed between what it saw last and now.
 
-    known: whether this collection was seen before. If not, nothing is sent (it only takes note)."""
+    known: whether this collection was seen before. If not, nothing is sent (it only takes note).
+    marks: cull_marks(); a 1 star or a colour Cull Assist set is not his, so it is not sent."""
+    marks = marks or {'stars': set(), 'tags': {}}
     lines = []
     if not known:
         return lines
@@ -100,9 +111,11 @@ def changes(seen, now, at, known):
         was = seen.get(vid)
         if was is None:
             was = {'rating': 0, 'color': 0, 'pick': False, 'sent': None}
-        if one['rating'] != was['rating']:
+        hers = (one['rating'] == 1 and was['rating'] == 0 and one['name'] in marks['stars'],
+                one['color'] and marks['tags'].get(one['name']) == one['color'])
+        if one['rating'] != was['rating'] and not hers[0]:
             lines.append(inbox.action(APP_ID, 'ratings', 'rate', one['name'], at, {'stars': one['rating']}))
-        if one['color'] != was['color']:
+        if one['color'] != was['color'] and not hers[1]:
             lines.append(inbox.action(APP_ID, 'colors', 'change', one['name'], at, {'color': one['color']}))
         if one['pick'] and not was['pick']:
             lines.append(inbox.action(APP_ID, 'picks', 'pick', one['name'], at))
@@ -122,12 +135,21 @@ def remember(seen, now):
     return out
 
 
+# What each star means in his rating guide (rating-guide.md).
+STAR_WORDS = {5: ('final', 'finals'), 4: ('wild card', 'wild cards'), 3: ('knocked down or the raw of a TIFF',) * 2,
+              2: ('behind the scenes',) * 2, 1: ('proof from his cull', 'proofs from his cull'), 0: ('unrated',) * 2}
+
+
+def star_words(stars, count):
+    return '%d %s (%d star%s)' % (count, STAR_WORDS[stars][0 if count == 1 else 1], stars, '' if stars == 1 else 's')
+
+
 def session_lessons(lines, at):
-    """One lesson for the run's ratings, in plain words: how many frames got how many stars."""
+    """One lesson for the run's ratings, in plain words by his rating guide: how many frames got how many stars."""
     stars = Counter(line['context']['stars'] for line in lines if line['kind'] == 'ratings')
     if not stars:
         return []
-    parts = ', '.join('%d at %d star%s' % (n, s, '' if s == 1 else 's') for s, n in sorted(stars.items(), reverse=True))
+    parts = ', '.join(star_words(s, n) for s, n in sorted(stars.items(), reverse=True) if s in STAR_WORDS)
     return [inbox.lesson('ratings:%s' % at[:10], 'Rated %d frames in Capture One on %s: %s.' % (sum(stars.values()), at[:10], parts), 'ratings', at)]
 
 
@@ -143,7 +165,7 @@ def run_read(tsv, collection, env=None, clock=None):
         return None
     key = inbox.short(collection) or 'collection'
     at = inbox.now_iso(clock)
-    lines = changes(state.get(key, {}), now, at, key in state)
+    lines = changes(state.get(key, {}), now, at, key in state, cull_marks(env))
     state[key] = remember(state.get(key, {}), now)
     inbox.save_json(os.path.join(own, 'seen.json'), state)
     app = inbox.app_json(APP_ID, NAME, BLURB, KINDS, switches)

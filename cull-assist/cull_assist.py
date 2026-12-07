@@ -5,7 +5,7 @@
     cull_assist.py --files-from LIST   check the paths in a text file, one per line
 
 Writes a report folder in ~/Pictures/Cull Assist/Reports with report.csv, the AppleScript that sets
-Capture One colour tags and keywords, and contact_sheet.html. Thresholds live in ~/Pictures/Cull Assist/settings.toml.
+Capture One marks (1 stars, orange, purple, blue; never red or yellow), and contact_sheet.html. Thresholds live in ~/Pictures/Cull Assist/settings.toml.
 """
 
 import argparse
@@ -30,7 +30,7 @@ def parse_args(argv):
     p.add_argument("--settings", help="settings file (default ~/Pictures/Cull Assist/settings.toml)")
     p.add_argument("--name", help="name for the report folder")
     p.add_argument("--collection-id", default="", help="Capture One collection to tag (from the Scripts menu)")
-    p.add_argument("--apply-tags", action="store_true", help="set the colour tags and keywords in Capture One when done")
+    p.add_argument("--apply-tags", action="store_true", help="set the marks in Capture One when done: 1 stars and orange, purple, blue")
     p.add_argument("--notify", action="store_true", help="show a popup with the counts when done")
     p.add_argument("--open", action="store_true", help="open the contact sheet when done")
     p.add_argument("--no-open", action="store_true", help=argparse.SUPPRESS)  # for tests
@@ -81,7 +81,7 @@ def run(args):
 
     out = report_folder(name, args.sample)
     report_csv.write(shots, out / "report.csv")
-    script = tags.write_script(shots, args.collection_id, out / "Apply colour tags.applescript")
+    script = tags.write_script(shots, args.collection_id, out / "Apply marks.applescript")
     subtitle = (f"{'Sample of ' if args.sample else ''}{len(shots):,} of {total:,} shots · "
                 f"{datetime.now():%d %b %Y, %H:%M}")
     sheet = contact_sheet.write(shots, config, settings_path, name, subtitle, out)
@@ -91,17 +91,18 @@ def run(args):
     if tally["SKIPPED"]:
         notes.append(f"{tally['SKIPPED']} couldn't be read.")
     if args.apply_tags:
-        log("Setting colour tags and keywords in Capture One")
+        log("Setting the marks in Capture One")
         done = tags.apply(script, shots)
-        notes.append(f"Tags changed on {done['set'] + done['cleared']:,} shots; keywords "
-                     f"{done['keywords_added']:,} added, {done['keywords_removed']:,} removed.")
+        notes.append(f"1 star on {done['stars']:,} shots; colour changed on {done['set'] + done['cleared']:,}.")
+        if done["keywords_removed"]:
+            notes.append(f"{done['keywords_removed']:,} old Cull Assist keywords taken off.")
         if done["left"]:
-            notes.append(f"{done['left']} kept your own tag.")
+            notes.append(f"{done['left']} kept your own colour.")
         if done["matched"] == 0:
             notes.append("No matching shots were in the collection.")
     seconds = time.time() - started
-    log(f"{len(shots):,} shots: {tally['REJECT']:,} red, {tally['REVIEW']:,} yellow, {tally['GREEN']:,} green, "
-        f"{tally['EYES']:,} eyes closed, {tally['BURSTS']:,} bursts. {' '.join(notes)} ({seconds:.0f} s)")
+    log(f"{len(shots):,} shots: {tally['STAR']:,} 1 star, {tally['ORANGE']:,} orange, {tally['PURPLE']:,} purple, "
+        f"{tally['BLUE']:,} blue, {tally['EYES']:,} eyes closed, {tally['BURSTS']:,} bursts. {' '.join(notes)} ({seconds:.0f} s)")
     if (args.open or args.sample) and not args.no_open:
         macos.open_file(sheet)
     if args.notify:
@@ -114,15 +115,14 @@ def run(args):
 
 
 def colour_key(tally):
-    """The counts with what each colour and keyword means, for the popup."""
+    """The counts with what each mark means, for the popup (his rating guide: never red or yellow)."""
     return [
-        f"Red {tally['REJECT']:,}: reject. Missed focus, flash misfire or blown out.",
-        f"Yellow {tally['REVIEW']:,}: review. Borderline focus or a badly lit face.",
-        f"Green {tally['GREEN']:,}: the only keep in its burst.",
-        f"No tag {tally['KEEP'] - tally['GREEN']:,}: keep.",
+        f"1 star {tally['STAR']:,}: usable, as in your first cull. Only where there were no stars.",
+        f"Orange {tally['ORANGE']:,}: maybe. Borderline focus or a badly lit face.",
+        f"Purple {tally['PURPLE']:,}: misfire. Missed focus, flash misfire, blown out or eyes closed.",
+        f"Blue {tally['BLUE']:,}: a near-duplicate; the one to keep in each of {tally['BURSTS']:,} bursts has the star.",
         "",
-        f"Cull Assist > Eyes closed {tally['EYES']:,}: on the main face or a co-subject. Never changes the colour.",
-        f"Cull Assist > Burst NN: {tally['IN_BURSTS']:,} shots in {tally['BURSTS']:,} bursts, for you to choose between.",
+        "Your stars and your red and yellow are never changed.",
     ]
 
 

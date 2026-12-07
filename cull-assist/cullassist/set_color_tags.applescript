@@ -1,51 +1,38 @@
--- Cull Assist: sets Capture One colour tags and keywords by file name.
--- Red = REJECT, yellow = REVIEW, green = the only KEEP in its burst.
--- Keywords: Cull Assist > Eyes closed, and Cull Assist > Burst NN on every shot in a burst.
--- Nothing else is changed. It looks in the collection the check was started from (or, if that
--- can't be found, the collection that's open now).
--- A colour tag you set yourself is kept. Tags Cull Assist set on an earlier run are updated or
--- cleared. Only keywords under Cull Assist are added or removed; your own keywords are never touched.
+-- Cull Assist: marks shots in Capture One by Starky's rating guide, by file name.
+-- 1 star on usable shots that have no stars yet (a star he set is never changed; never 2 to 5).
+-- Orange = maybe, purple = misfire or closed eyes, blue = a near-duplicate in a burst.
+-- Never red or yellow (his 5s): a red or yellow tag is never set, changed or cleared.
+-- A colour tag you set yourself is kept. Colours Cull Assist set on an earlier run are updated or
+-- cleared. No keywords: ones an older Cull Assist added under "Cull Assist" are taken off; yours never.
+-- It looks in the collection the check was started from (or, if that can't be found, the open one).
 -- To run it by hand: open it in Script Editor with the session open in Capture One, and press Run.
 
 property collectionID : «COLLECTION_ID»
-property redNames : «RED_NAMES»
-property yellowNames : «YELLOW_NAMES»
-property greenNames : «GREEN_NAMES»
--- Tags Cull Assist set on an earlier run:
-property oldRed : «OLD_RED»
-property oldYellow : «OLD_YELLOW»
+property starNames : «STAR_NAMES»
+property orangeNames : «ORANGE_NAMES»
+property blueNames : «BLUE_NAMES»
+property purpleNames : «PURPLE_NAMES»
+-- Colours Cull Assist set on an earlier run (green: from before the rating guide):
+property oldOrange : «OLD_ORANGE»
 property oldGreen : «OLD_GREEN»
--- Keywords each shot should have: a line per shot, file name, tab, keywords split by "|".
+property oldBlue : «OLD_BLUE»
+property oldPurple : «OLD_PURPLE»
 property keywordParent : «KEYWORD_PARENT»
-property wantedKeywordText : «WANTED_KEYWORDS»
 
 on wantedTag(n)
-	if redNames contains n then return 1
-	if yellowNames contains n then return 3
-	if greenNames contains n then return 4
+	if purpleNames contains n then return 7
+	if blueNames contains n then return 5
+	if orangeNames contains n then return 2
 	return 0
 end wantedTag
 
 on earlierTag(n)
-	if oldRed contains n then return 1
-	if oldYellow contains n then return 3
+	if oldPurple contains n then return 7
+	if oldBlue contains n then return 5
+	if oldOrange contains n then return 2
 	if oldGreen contains n then return 4
 	return 0
 end earlierTag
-
-on wantedKeywords(n)
-	set lookFor to linefeed & n & tab
-	set found to offset of lookFor in wantedKeywordText
-	if found is 0 then return {}
-	set startAt to found + (length of lookFor)
-	set endAt to startAt + 300
-	if endAt > (length of wantedKeywordText) then set endAt to length of wantedKeywordText
-	set lineText to paragraph 1 of (text startAt thru endAt of wantedKeywordText)
-	set AppleScript's text item delimiters to "|"
-	set kwList to text items of lineText
-	set AppleScript's text item delimiters to ""
-	return kwList
-end wantedKeywords
 
 on run
 	tell application "Capture One"
@@ -60,6 +47,7 @@ on run
 		set variantIDs to id of every variant of theCollection
 		set fileNames to name of parent image of every variant of theCollection
 		set currentTags to color tag of every variant of theCollection
+		set currentStars to rating of every variant of theCollection
 		set keywordIDs to id of keywords of every variant of theCollection
 	end tell
 
@@ -68,7 +56,7 @@ on run
 	set setCount to 0
 	set clearedCount to 0
 	set leftCount to 0
-	set addedCount to 0
+	set starCount to 0
 	set removedCount to 0
 	set ownPrefix to keywordParent & "|"
 	repeat with i from 1 to count of variantIDs
@@ -79,14 +67,14 @@ on run
 		set had to my earlierTag(n)
 		if want > 0 then
 			set matched to matched + 1
-			if nowTag is 0 or nowTag is had then
+			if nowTag is 0 or (had > 0 and nowTag is had) then
 				if nowTag is not want then
 					tell application "Capture One" to set color tag of variant id vid of theCollection to want
 					set setCount to setCount + 1
 					set end of changeLines to "SET" & tab & n & tab & want
 				end if
 			else if nowTag is not want then
-				-- a colour tag you set yourself: leave it
+				-- a colour tag you set yourself (red and yellow always): leave it
 				set leftCount to leftCount + 1
 				set end of changeLines to "LEFT" & tab & n
 			end if
@@ -100,33 +88,29 @@ on run
 			end if
 		end if
 
-		-- Keywords: only the ones under Cull Assist.
+		-- 1 star, only where there are no stars yet.
+		if starNames contains n then
+			set matched to matched + 1
+			if (item i of currentStars) is 0 then
+				tell application "Capture One" to set rating of variant id vid of theCollection to 1
+				set starCount to starCount + 1
+				set end of changeLines to "STAR" & tab & n
+			end if
+		end if
+
+		-- Keywords an older Cull Assist added: only the ones under Cull Assist.
 		set haveIDs to item i of keywordIDs
-		set wantNames to my wantedKeywords(n)
 		repeat with kid in haveIDs
 			set kid to kid as text
-			if kid starts with ownPrefix then
-				set kwName to text ((length of ownPrefix) + 1) thru -1 of kid
-				if wantNames does not contain kwName then
-					tell application "Capture One" to delete (every keyword of variant id vid of theCollection whose id is kid)
-					set removedCount to removedCount + 1
-				end if
+			if kid starts with ownPrefix or kid is keywordParent then
+				tell application "Capture One" to delete (every keyword of variant id vid of theCollection whose id is kid)
+				set removedCount to removedCount + 1
 			end if
 		end repeat
-		repeat with kwName in wantNames
-			set kwName to kwName as text
-			if haveIDs does not contain (ownPrefix & kwName) then
-				tell application "Capture One" to tell variant id vid of theCollection to make new keyword with properties {name:kwName, parent:keywordParent}
-				set addedCount to addedCount + 1
-			end if
-		end repeat
-		if (count of wantNames) is 0 and haveIDs contains keywordParent then
-			tell application "Capture One" to delete (every keyword of variant id vid of theCollection whose id is keywordParent)
-		end if
 	end repeat
 
 	set AppleScript's text item delimiters to linefeed
-	set summaryLine to "SUMMARY" & tab & matched & tab & setCount & tab & clearedCount & tab & leftCount & tab & addedCount & tab & removedCount
+	set summaryLine to "SUMMARY" & tab & matched & tab & setCount & tab & clearedCount & tab & leftCount & tab & starCount & tab & removedCount
 	set outText to ({summaryLine} & changeLines) as text
 	set AppleScript's text item delimiters to ""
 	return outText

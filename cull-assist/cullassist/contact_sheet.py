@@ -7,7 +7,7 @@ from datetime import datetime
 from html import escape
 from pathlib import Path
 
-from . import charts
+from . import charts, tags
 from .classify import KEEP, REJECT, REVIEW, SKIPPED
 from .session import counts, eyes_closed_on
 
@@ -74,8 +74,11 @@ def card(shot, index, thumbs):
     image = (f'<span class="frame"><img loading="lazy" src="{src}" alt="{escape(shot["name"])}">'
              f'{boxes_html(shot)}</span>') if src else '<span class="frame empty"></span>'
     notes = []
-    if shot.get("only_keep"):
-        notes.append('<span class="green"><i></i>Only keep in burst</span>')
+    mark = tags.mark_for(shot)
+    if mark:
+        notes.append(f'<span class="cmark {mark.replace(" ", "-")}"><i></i>{escape(mark)}</span>')
+    if shot.get("keep"):
+        notes.append("She would keep this one of the burst")
     if shot["burst"]:
         notes.append(f'{shot["burst"]}, {shot["burst_size"]} shots')
     if shot["scores"].get("eyes_closed"):
@@ -100,7 +103,7 @@ def tuning_charts(shots, settings):
                          (f.eye_review_below, f"Review {f.eye_review_below:g}", "review")],
                          20, 20000, log=True, note="[focus] eye_reject_below, eye_review_below"),
         charts.histogram("Main face eye ratio", ratios, [(settings.eyes.closed_below, f"Closed {settings.eyes.closed_below:g}",
-                         "review")], 0, 0.5, note="[eyes] closed_below (adds the Eyes closed keyword)"),
+                         "review")], 0, 0.5, note="[eyes] closed_below (marks the shot purple)"),
         charts.histogram("Stops darker than the flash shots around it", gaps,
                          [(m.gap_stops_no_flash, f"No flash {m.gap_stops_no_flash:g}", "reject"),
                           (m.gap_stops, f"Misfire {m.gap_stops:g}", "reject")], -2, 8,
@@ -133,7 +136,8 @@ def write(shots, settings, settings_path, title, subtitle, folder):
         sections.append(f'<section id="{verdict.lower()}"><h2><i class="mark {verdict.lower()}"></i>{name} '
                         f'<span>{len(members)}</span></h2><p class="blurb">{blurb}</p><div class="grid">{cards}</div></section>')
     summary = " ".join(f'<a href="#{v.lower()}"><b>{tally[v]}</b> {n.lower()}</a>' for v, n, _ in SECTIONS[:3])
-    summary += (f' <span><b>{tally["GREEN"]}</b> only keep in burst</span>'
+    summary += (f' <span><b>{tally["STAR"]}</b> 1 star</span> <span><b>{tally["ORANGE"]}</b> orange</span>'
+                f' <span><b>{tally["PURPLE"]}</b> purple</span> <span><b>{tally["BLUE"]}</b> blue</span>'
                 f' <span><b>{tally["EYES"]}</b> eyes closed</span>'
                 f' <span><b>{tally["BURSTS"]}</b> bursts ({tally["IN_BURSTS"]} shots)</span>')
     page = f"""<!doctype html>

@@ -46,6 +46,11 @@ by hand.
 
 The adjustment names match the ones Mother reads from catalogs (Capture One edits), so both feed the same looks.
 
+Stars are read by Starky's rating guide, [rating-guide.md](rating-guide.md) (1 = a proof from his cull, 2 = behind the
+scenes, 3 = knocked down or the raw a TIFF was made from, 4 = wild card, 5 = a final; red = a collaborator's pick,
+yellow = his own), and the run's lesson says them that way. The marks Cull Assist sets (its 1 stars and its orange,
+purple and blue) are Mother's own suggestions, not his choices, so they are not handed over as his.
+
     python3 "~/Library/Application Support/shakusky-skills/capture-one/capture_one_brain.py" kinds
     python3 "~/Library/Application Support/shakusky-skills/capture-one/capture_one_brain.py" switch edits off
 

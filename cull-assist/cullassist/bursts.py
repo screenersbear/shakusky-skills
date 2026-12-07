@@ -1,7 +1,8 @@
-"""Groups near-duplicate shots (close in time and alike to look at) into bursts. Choosing between
-the usable shots of a burst is left to you; a burst's only KEEP is marked so it can go green."""
+"""Groups near-duplicate shots (close in time and alike to look at) into bursts, and picks the one
+shot of each burst she would keep (the rest are marked blue as near-duplicates). Which frame the
+moment or the story lands in stays your call: the pick is only the technically best one."""
 
-from .classify import KEEP
+from .classify import KEEP, REVIEW
 from .measure import hash_distance
 
 
@@ -37,9 +38,18 @@ def group(shots, settings):
     return bursts
 
 
-def mark_only_keep(groups):
-    """Sets shot["only_keep"] on the one KEEP in a burst where every other shot is flagged."""
+def sharpness(shot):
+    """How sharp a shot is where it was judged: the eyes, or the centre when there is no face."""
+    s = shot.get("scores") or {}
+    eye = s.get("eye_sharpness")
+    return eye if eye is not None else (s.get("focus_score") or 0)
+
+
+def mark_keepers(groups):
+    """Sets shot["keep"] on the shot of each burst she would keep: not a reject, eyes open, a KEEP
+    before a REVIEW, then the sharpest, then by name. A burst where nothing is usable keeps none."""
     for members in groups:
-        keeps = [s for s in members if s["verdict"] == KEEP]
+        usable = [s for s in members if s["verdict"] in (KEEP, REVIEW) and not (s.get("scores") or {}).get("eyes_closed")]
+        usable.sort(key=lambda s: (s["verdict"] != KEEP, -sharpness(s), s["name"]))
         for shot in members:
-            shot["only_keep"] = len(keeps) == 1 and shot is keeps[0]
+            shot["keep"] = bool(usable) and shot is usable[0]

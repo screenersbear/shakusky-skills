@@ -1,6 +1,6 @@
 """Turns measurements into a verdict. REJECT is for clear technical failures only; REVIEW is for
 borderline focus and badly lit faces; everything else is KEEP. Closed eyes don't change the
-verdict: they get a keyword instead."""
+verdict: they are marked purple instead."""
 
 from .measure import clipped_pct
 from .misfires import is_misfire
@@ -116,7 +116,7 @@ def focus_reasons(s, result, settings):
             return [], [f"{what}; soft overall (centre sharpness {s['focus_score']:.0f})"]
         return [], []
     if s["main_eyes_closed"]:
-        return [], []  # closed eyes show no detail to judge focus on; they get a keyword instead
+        return [], []  # closed eyes show no detail to judge focus on; they are marked purple instead
     eye = s["eye_sharpness"]
     dark_face = s["face_mean"] is not None and s["face_mean"] < settings.exposure.face_dark_review_mean
     squint = s["subject_eye_ratio"] is not None and s["subject_eye_ratio"] < f.squint_ratio

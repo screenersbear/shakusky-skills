@@ -7,8 +7,9 @@
 #
 # Cull Assist only reads your photos. It never moves, renames or deletes them.
 #
-# In Capture One: red = REJECT, yellow = REVIEW (borderline focus or a badly lit face),
-# green = the only KEEP in its burst. Keywords: Cull Assist > Eyes closed and Cull Assist > Burst NN.
+# In Capture One, by your rating guide (capture-one/rating-guide.md): 1 star on usable shots that have
+# no stars yet; orange = REVIEW (maybe: borderline focus or a badly lit face); purple = REJECT or closed
+# eyes (misfire); blue = a near-duplicate in a burst. Never red or yellow, no keywords.
 
 [focus]
 # Eye sharpness: variance of the Laplacian over the sharper eye, on whichever face big enough
@@ -61,16 +62,15 @@ gap_stops_no_flash = 0.5
 
 [eyes]
 # Checked on the main face (the face focus is judged on) and its co-subjects, like the other half
-# of a couple. Closed eyes never change the colour tag; the shot gets the keyword
-# Cull Assist > Eyes closed instead.
+# of a couple. A shot with closed eyes is marked purple.
 # Eye aspect ratio: eye height divided by width. Open eyes are usually about 0.25 to 0.35.
 closed_below = 0.15
 co_subject_size = 0.8      # other faces at least this share of the main face's size are co-subjects (99 = main face only)
 min_face_size = 0.035      # never check a face smaller than this share of the picture's long side
 
 [bursts]
-# Every shot in a burst of two or more gets the keyword Cull Assist > Burst NN, so you can pick
-# between the usable ones yourself. Green only marks a burst's single KEEP.
+# In a burst of two or more, the best usable shot gets the 1 star and the others are marked blue.
+# Which one the moment lands in stays your call.
 # Shots belong to one burst when they are this close in time...
 max_gap_seconds = 2.0
 # ...and look this alike: 0 = identical, 64 = nothing alike (perceptual hash).

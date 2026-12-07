@@ -29,9 +29,15 @@ def test_shots_without_capture_time_are_singles(config):
     assert bursts.group(shots, config) == []
 
 
-def test_green_only_for_the_single_keep_of_a_burst(config):
-    lone = [shot("a", "REJECT"), shot("b"), shot("c", "REVIEW")]
-    two = [shot("d"), shot("e"), shot("f", "REJECT")]
-    none = [shot("g", "REJECT"), shot("h", "REVIEW")]
-    bursts.mark_only_keep([lone, two, none])
-    assert [s["name"] for s in lone + two + none if s["only_keep"]] == ["b"]
+def test_each_burst_keeps_its_best_usable_shot(config):
+    plain = [shot("a", "REJECT", eye=2000), shot("b", eye=300), shot("c", "REVIEW", eye=900)]
+    sharpest = [shot("d", eye=400), shot("e", eye=700), shot("f", "REJECT")]
+    closed = [shot("g", eye=900), shot("h", eye=100)]
+    closed[0]["scores"]["eyes_closed"] = True
+    maybes = [shot("i", "REVIEW", eye=100), shot("j", "REVIEW", eye=200)]
+    centre = [shot("k", eye=None), shot("l", eye=None)]
+    centre[1]["scores"]["focus_score"] = 50
+    none = [shot("m", "REJECT"), shot("n", "SKIPPED")]
+    bursts.mark_keepers([plain, sharpest, closed, maybes, centre, none])
+    every = plain + sharpest + closed + maybes + centre + none
+    assert [s["name"] for s in every if s["keep"]] == ["b", "e", "h", "j", "l"]

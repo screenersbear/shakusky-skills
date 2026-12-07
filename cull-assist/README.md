@@ -1,37 +1,35 @@
 # Cull Assist
 
-Flags shots in a Capture One session so culling goes faster. **It only reads your photos: it never moves,
-renames or deletes them.** In Capture One it changes nothing but colour tags and its own keywords.
+Marks shots in a Capture One session so culling goes faster, by Starky's rating guide
+([../capture-one/rating-guide.md](../capture-one/rating-guide.md)). **It only reads your photos: it never moves,
+renames or deletes them.** In Capture One it sets nothing but 1 stars and three colour tags you don't use.
 
-- **Red = REJECT**: clear technical failures only. Flash misfires (near-black, or much darker than the
-  flash shots around it), blown-out shots, and missed focus on a well-lit face.
-- **Yellow = REVIEW**: borderline focus, or a main face that's too dark or too bright.
-- **Green**: the only KEEP in its burst (every other shot in the burst is flagged).
-- Everything else is KEEP and gets no tag.
-
-Keywords, all under **Cull Assist**:
-
-- **Cull Assist > Eyes closed**: the main face (the one focus is judged on) or a co-subject has its eyes
-  closed. A co-subject is any other face at least 80% of the main face's size, like the other half of a
-  couple. This never changes the colour tag.
-- **Cull Assist > Burst NN**: every shot in a run of near-duplicates, numbered in time order, so you can
-  pick between the usable ones yourself.
+- **1 star**: usable, the same as your own first cull. Only on a shot with no stars yet: a star you set is never
+  changed, and it never sets 2 to 5.
+- **Orange = maybe**: borderline focus, or a main face that's too dark or too bright.
+- **Purple = misfire**: missed focus on a well-lit face, a flash misfire (near-black, or much darker than the flash
+  shots around it), blown out, or closed eyes on the main face or a co-subject (any other face at least 80% of the
+  main face's size, like the other half of a couple).
+- **Blue = near-duplicate**: a shot in a burst that isn't the one it would keep. The one it would keep (not a
+  reject, eyes open, the sharpest) gets the star; which frame the moment lands in stays your call.
+- **Never red or yellow**: those are your 5s (red = a collaborator's pick, yellow = your own). A red or yellow tag is
+  never set, changed or cleared, even one an older Cull Assist set.
+- **No keywords.** Keywords an older Cull Assist added under "Cull Assist" are taken off the shots; yours never.
 
 ## Using it in Capture One
 
 Scripts menu:
 
 - **Cull Assist – Sample**: checks 100 shots (10 runs of back-to-back shots spread over the session) and
-  opens the contact sheet. Use it to tune the settings. It sets no tags.
+  opens the contact sheet. Use it to tune the settings. It sets no marks.
 - **Cull Assist**: checks the selected shots, or every shot in the open collection when one or none are
   selected. A short "Cull Assist is running" popup shows when it starts and closes by itself. It runs in the background, so you
-  can keep working. When it's done it sets the colour tags and keywords and shows a popup with the counts
+  can keep working. When it's done it sets the marks and shows a popup with the counts
   and an Open Contact Sheet button. If something goes wrong, the popup says so and opens the log.
 
-Colour tags you set yourself are never overwritten. Running it again updates or clears only the tags Cull
-Assist set before, and adds or removes only keywords under Cull Assist. Capture One doesn't let scripts
-delete keywords from the session's keyword list, so a Burst number no shot uses any more can stay listed
-there; it's on no shot.
+Colour tags you set yourself are never overwritten. Running it again updates or clears only the colours Cull
+Assist set before; stars it set are kept (`~/Library/Application Support/Cull Assist/star_state.json` lists them, so
+Mother and Notes for Mother can tell its stars from yours).
 
 ## Settings
 
@@ -43,11 +41,10 @@ again). The contact sheet shows every shot's numbers, and charts of where your l
 
 Each check makes a folder in `~/Pictures/Cull Assist/Reports` with:
 
-- `report.csv`: one row per shot, with every score, the verdict and the reason.
-- `contact_sheet.html`: thumbnails grouped by verdict, with each shot's keywords. Tick "Show measured
+- `report.csv`: one row per shot, with every score, the verdict, the reason, its mark and why.
+- `contact_sheet.html`: thumbnails grouped by verdict, with each shot's mark. Tick "Show measured
   faces" to see which face and eyes were judged.
-- `Apply colour tags.applescript`: the script that sets the tags and keywords. You can run it again from
-  Script Editor.
+- `Apply marks.applescript`: the script that sets the marks. You can run it again from Script Editor.
 
 The log is in `~/Library/Logs/Cull Assist.log`.
 
@@ -81,7 +78,7 @@ The defaults were tuned on Lindsey's 50th (1,552 shots, Nov 2026).
 "$HOME/Library/Application Support/Cull Assist/venv/bin/python" "$HOME/Library/Application Support/Cull Assist/app/cull_assist.py" "/path/to/Capture" --sample
 ```
 
-Leave out `--sample` to check every shot. Add `--apply-tags` to tag the open Capture One collection.
+Leave out `--sample` to check every shot. Add `--apply-tags` to mark the open Capture One collection.
 
 ## Changing the code
 
@@ -98,7 +95,8 @@ the two scripts in `~/Library/Scripts/Capture One Scripts` and, if you like, `~/
 
 ## Mother
 
-Mother (shakusky's brain) reads the reports in `~/Pictures/Cull Assist/Reports` to learn which shots get kept. Cull
+Mother (shakusky's brain) reads the reports in `~/Pictures/Cull Assist/Reports` (each shot's mark and why), and at
+night runs Cull Assist on the session open in Capture One when the Mac is idle (her Cull overnight job). Cull
 Assist itself never waits on Mother and sends nothing anywhere.
 
 Your own thresholds live in `~/Pictures/Cull Assist/settings.toml`, made once from `cullassist/default_settings.toml`

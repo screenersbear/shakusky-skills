@@ -42,7 +42,7 @@ def result(mean=120, black_pct=0.0, white_pct=0.0, centre=500.0, faces=(), hash_
 
 def shot(name, verdict="KEEP", time=0.0, hash_hex="0" * 16, eye=800.0, centre=500.0, path=None):
     return {"name": name, "path": Path(path or f"/photos/{name}"), "time": time, "hash": hash_hex,
-            "verdict": verdict, "reasons": [], "only_keep": False, "burst": "", "burst_size": 1, "keywords": [],
+            "verdict": verdict, "reasons": [], "keep": False, "burst": "", "burst_size": 1,
             "flash_fired": True, "iso": 800, "shutter": 0.00625, "aperture": 2.8, "misfire_gap": None,
             "result": result(centre=centre, faces=[face(eye=eye)] if eye is not None else []),
             "scores": {"eye_sharpness": eye, "subject": 0 if eye is not None else None, "mean": 120,

@@ -1,13 +1,11 @@
-"""Puts the steps together: measure every shot, give it a verdict, group the bursts and decide
-its keywords."""
+"""Puts the steps together: measure every shot, give it a verdict, group the bursts and pick the
+one to keep in each. Its mark in Capture One follows from these (tags.py)."""
 
-from . import batch, bursts, classify, exif, misfires
-
-EYES_CLOSED = "Eyes closed"  # keyword, shown in Capture One as Cull Assist > Eyes closed
+from . import batch, bursts, classify, exif, misfires, tags
 
 
 def build_shots(paths, settings, exiftool, log=print):
-    """Returns one dict per shot with its measurements, verdict, reasons, burst and keywords."""
+    """Returns one dict per shot with its measurements, verdict, reasons, burst and whether she would keep it."""
     log(f"Reading capture times for {len(paths)} shots")
     metadata = exif.read_metadata(exiftool, paths)
 
@@ -35,27 +33,15 @@ def build_shots(paths, settings, exiftool, log=print):
             "result": result,
             "burst": "",
             "burst_size": 1,
-            "only_keep": False,
+            "keep": False,
         })
     misfires.darkness_gaps(shots, settings)
     for shot in shots:
         shot["verdict"], shot["reasons"], shot["scores"] = classify.classify(
             shot["result"], settings, shot["flash_fired"], shot["misfire_gap"])
     measured = [s for s in shots if s["verdict"] != classify.SKIPPED]
-    bursts.mark_only_keep(bursts.group(measured, settings))
-    for shot in shots:
-        shot["keywords"] = keywords_for(shot)
+    bursts.mark_keepers(bursts.group(measured, settings))
     return shots
-
-
-def keywords_for(shot):
-    """The Cull Assist keywords a shot should have (without the "Cull Assist" parent)."""
-    words = []
-    if shot["scores"].get("eyes_closed"):
-        words.append(EYES_CLOSED)
-    if shot["burst"]:
-        words.append(shot["burst"])
-    return words
 
 
 def eyes_closed_on(scores):
@@ -68,15 +54,18 @@ def eyes_closed_on(scores):
 
 
 def counts(shots):
-    """{"REJECT", "REVIEW", "KEEP", "SKIPPED": shots with that verdict, "GREEN": only keeps of
-    their burst, "EYES": eyes closed, "BURSTS": bursts, "IN_BURSTS": shots in a burst}"""
+    """{"REJECT", "REVIEW", "KEEP", "SKIPPED": shots with that verdict, "STAR": usable (1 star),
+    "ORANGE", "PURPLE", "BLUE": shots with that mark, "EYES": eyes closed, "BURSTS": bursts,
+    "IN_BURSTS": shots in a burst}"""
     tally = {classify.REJECT: 0, classify.REVIEW: 0, classify.KEEP: 0, classify.SKIPPED: 0,
-             "GREEN": 0, "EYES": 0, "IN_BURSTS": 0}
+             "STAR": 0, "ORANGE": 0, "PURPLE": 0, "BLUE": 0, "EYES": 0, "IN_BURSTS": 0}
     bursts_seen = set()
     for shot in shots:
         tally[shot["verdict"]] += 1
-        tally["GREEN"] += 1 if shot.get("only_keep") else 0
-        tally["EYES"] += 1 if EYES_CLOSED in shot.get("keywords", []) else 0
+        mark = tags.mark_for(shot)
+        if mark:
+            tally["STAR" if mark == tags.ONE_STAR else mark.upper()] += 1
+        tally["EYES"] += 1 if (shot.get("scores") or {}).get("eyes_closed") else 0
         if shot["burst"]:
             tally["IN_BURSTS"] += 1
             bursts_seen.add(shot["burst"])

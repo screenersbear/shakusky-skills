@@ -45,12 +45,13 @@ def test_sample_run_writes_the_report_and_opens_the_sheet(sandbox, monkeypatch, 
     assert code == 0
     report = next((sandbox["tmp"] / "Reports").iterdir())
     assert " Capture " in report.name and report.name.endswith(" sample")
-    for name in ["report.csv", "contact_sheet.html", "Apply colour tags.applescript"]:
+    for name in ["report.csv", "contact_sheet.html", "Apply marks.applescript"]:
         assert (report / name).exists()
     assert sandbox["opened"] == [report / "contact_sheet.html"]
     title, message, button, _ = sandbox["popups"][0]
     assert title == "Cull Assist sample is ready: 2 shots" and button == ""
-    assert "Red 1: reject." in message and "Yellow 1: review." in message and "Took " in message
+    assert "Purple 1: misfire." in message and "Orange 1: maybe." in message and "1 star 0: usable" in message and "Took " in message
+    assert "Red" not in message and "Yellow" not in message and "keyword" not in message.lower()
     assert not macos.LOCK_FILE.exists()
 
 
@@ -58,7 +59,7 @@ def test_full_run_from_a_list_applies_tags(sandbox, monkeypatch, config):
     monkeypatch.setattr(session, "build_shots", fake_build)
     applied = []
     monkeypatch.setattr(tags, "apply", lambda script, shots: applied.append(script) or
-                        {"matched": 0, "set": 2, "cleared": 0, "left": 1, "keywords_added": 4, "keywords_removed": 1})
+                        {"matched": 0, "set": 2, "cleared": 0, "left": 1, "stars": 3, "keywords_removed": 1})
     listing = sandbox["tmp"] / "list.txt"
     listing.write_text("\n".join(str(p) for p in sorted(sandbox["photos"].iterdir())) + "\n", encoding="utf-8")
     args = ["--files-from", str(listing), "--name", "Lindsey: Capture", "--apply-tags", "--notify",
@@ -66,11 +67,11 @@ def test_full_run_from_a_list_applies_tags(sandbox, monkeypatch, config):
     assert cull_assist.main(args) == 0
     assert applied and "Lindsey- Capture" in str(applied[0].parent.name)
     title, message, button, path = sandbox["popups"][0]
-    assert title == "Cull Assist is done: 3 shots" and message.startswith("Lindsey: Capture\n\nRed 1: reject.")
-    assert "Green 0: the only keep in its burst.\nNo tag 1: keep." in message
+    assert title == "Cull Assist is done: 3 shots" and message.startswith("Lindsey: Capture\n\n1 star 1: usable")
+    assert "Your stars and your red and yellow are never changed." in message
     assert button == "Open Contact Sheet" and path.name == "contact_sheet.html"
-    assert "Tags changed on 2 shots; keywords 4 added, 1 removed." in message
-    assert "1 kept your own tag" in message and "No matching" in message
+    assert "1 star on 3 shots; colour changed on 2." in message and "1 old Cull Assist keywords taken off." in message
+    assert "1 kept your own colour" in message and "No matching" in message
     assert sandbox["opened"] == []
 
 
@@ -118,7 +119,8 @@ def test_popups_go_through_their_script_without_waiting(monkeypatch):
 
 
 def test_colour_key_explains_every_count():
-    tally = {"REJECT": 41, "REVIEW": 101, "KEEP": 1410, "GREEN": 4, "EYES": 377, "BURSTS": 145, "IN_BURSTS": 335}
+    tally = {"STAR": 1210, "ORANGE": 101, "PURPLE": 418, "BLUE": 190, "BURSTS": 145}
     key = cull_assist.colour_key(tally)
-    assert key[0].startswith("Red 41: reject") and key[3] == "No tag 1,406: keep."
-    assert "377" in key[5] and "335 shots in 145 bursts" in key[6]
+    assert key[0].startswith("1 star 1,210: usable") and key[1].startswith("Orange 101: maybe")
+    assert key[2].startswith("Purple 418: misfire") and "145 bursts" in key[3] and key[3].startswith("Blue 190")
+    assert not any(line.startswith(("Red", "Yellow", "Green")) for line in key)

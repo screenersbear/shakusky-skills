@@ -58,8 +58,12 @@ code { font: 13px ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
 .show-boxes .box { display: block; }
 .card h3 { margin: 8px 0 0; font-size: 14px; font-weight: 600; }
 .keywords { margin: 0; font-size: 13px; color: var(--ink-soft); }
-.green { color: var(--keep); font-weight: 600; }
-.green i { display: inline-block; width: 8px; height: 8px; margin-right: 5px; background: var(--keep); }
+/* Her marks in Capture One (rating guide): 1 star, orange, purple, blue. Never red or yellow. */
+.cmark { font-weight: 600; color: var(--ink); }
+.cmark i { display: inline-block; width: 8px; height: 8px; margin-right: 5px; background: var(--ink); }
+.cmark.orange i { background: #E8862A; }
+.cmark.purple i { background: #8A5CC7; }
+.cmark.blue i { background: #3C7DD9; }
 .reasons { margin: 4px 0 0; padding: 0; list-style: none; font-size: 13px; }
 .reasons li { margin-top: 2px; }
 .numbers { margin: 4px 0 0; font-size: 12px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }

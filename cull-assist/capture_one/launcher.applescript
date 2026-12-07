@@ -1,8 +1,9 @@
 -- Cull Assist, for Capture One's Scripts menu.
 -- Checks the selected shots (with one or none selected: every shot in the open collection)
 -- in the background, so Capture One stays usable.
--- Full check: when it's done, sets colour tags (red = reject, yellow = review,
--- green = best of burst) and shows a notification with the counts.
+-- Full check: when it's done, marks the shots by your rating guide (1 star on usable shots with
+-- no stars yet; orange = maybe, purple = misfire, blue = near-duplicate; never red or yellow)
+-- and shows a notification with the counts.
 -- Sample: checks 100 shots and opens the contact sheet, for tuning the settings.
 -- It only reads your photos. It never moves, renames or deletes them.
 -- install.sh builds "Cull Assist.scpt" and "Cull Assist – Sample.scpt" from this file.

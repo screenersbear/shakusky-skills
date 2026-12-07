@@ -83,9 +83,25 @@ class TestRuns(Folders):
         self.assertIn(('ratings', 'rate', 'C.CR3', {'stars': 2}), said)  # a frame new to a collection it knows
         edits = [a for a in got['actions'] if a['kind'] == 'edits']
         self.assertEqual(edits[0]['context'], {'Exposure': 0.5, 'Contrast': 12, 'WhiteBalanceTemperature': 5600, 'FilmCurve': 'Auto', 'ICCProfile': 'Sony A7IV Generic.icm', 'styles': 'Warm'})
-        self.assertEqual(got['notes'][0]['text'], 'Rated 2 frames in Capture One on 2026-11-29: 1 at 5 stars, 1 at 2 stars.')
+        self.assertEqual(got['notes'][0]['text'], 'Rated 2 frames in Capture One on 2026-11-29: 1 final (5 stars), 1 behind the scenes (2 stars).')
         for line in got['actions']:
             self.assertEqual(set(line) - {'context'}, {'v', 'at', 'app', 'kind', 'action', 'item'})
+
+    def test_marks_cull_assist_set_are_not_sent_as_his(self):
+        marks = os.path.join(self.tmp.name, 'cull')
+        os.makedirs(marks)
+        with open(os.path.join(marks, 'star_state.json'), 'w', encoding='utf-8') as out:
+            json.dump({'/s/Capture/A.CR3': True, '/s/Capture/D.CR3': True}, out)
+        with open(os.path.join(marks, 'tag_state.json'), 'w', encoding='utf-8') as out:
+            json.dump({'/s/Capture/B.CR3': 7}, out)
+        self.env['CULL_ASSIST_DIR'] = marks
+        self.run_with([row('v1', 'A.CR3'), row('v2', 'B.CR3'), row('v3', 'C.CR3'), row('v4', 'D.CR3', 0, 0)])
+        path = self.run_with([row('v1', 'A.CR3', 1), row('v2', 'B.CR3', 0, 7), row('v3', 'C.CR3', 1, 5), row('v4', 'D.CR3', 4, 0)], LATER)
+        said = [(a['kind'], a['item'], a.get('context')) for a in self.handed(path)['actions']]
+        self.assertEqual(said, [('ratings', 'C.CR3', {'stars': 1}), ('colors', 'C.CR3', {'color': 5}), ('ratings', 'D.CR3', {'stars': 4})])
+        self.assertEqual(self.handed(path)['notes'][0]['text'], 'Rated 2 frames in Capture One on 2026-11-29: 1 wild card (4 stars), 1 proof from his cull (1 star).')
+        self.assertEqual(c1.cull_marks({'CULL_ASSIST_DIR': os.path.join(self.tmp.name, 'none')}), {'stars': set(), 'tags': {}})
+        self.assertEqual(c1.star_words(3, 2), '2 knocked down or the raw of a TIFF (3 stars)')
 
     def test_nothing_changed_sends_nothing_and_the_same_edit_is_sent_once(self):
         self.run_with([row('v1', 'A.CR3')])
