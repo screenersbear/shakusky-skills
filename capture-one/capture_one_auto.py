@@ -5,7 +5,8 @@ this decides what one tick does:
 
     off     his switch is off (Mother's Settings > Learning, or `capture_one_brain.py auto off`): nothing
     idle    Capture One is not open and no session was open: nothing
-    end     Capture One closed since the last tick: the session is closed (what was read last is already sent)
+    end     Capture One closed since the last tick: the session is closed (what was read last is already sent), and
+            Cull Assist's report card grades her marks against his stars, in the background
     locked  the last pass is still running: skip
     busy    Capture One is working hard (exporting, processing): skip, so he never waits on it
     wait    the last pass was less than the interval ago: skip
@@ -124,6 +125,29 @@ def run_pass(script=None):
         return False
 
 
+def report_card_command():
+    """Cull Assist's report card, with Cull Assist's own Python, or None when Cull Assist is not installed."""
+    home = os.path.join(os.path.expanduser('~'), 'Library', 'Application Support', 'Cull Assist')
+    python, script = os.path.join(home, 'venv', 'bin', 'python'), os.path.join(home, 'app', 'report_card.py')
+    if os.path.isfile(python) and os.path.isfile(script):
+        return ['/usr/bin/nice', '-n', '15', python, script]
+    return None
+
+
+def start_report_card(command=None):
+    """When a session closes: grade Cull Assist's marks against his stars, in the background, without waiting.
+    Gives True when it started. It reads only and never pops up."""
+    command = command or report_card_command()
+    if not command:
+        return False
+    try:
+        subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         start_new_session=True)
+        return True
+    except OSError:
+        return False
+
+
 def lock_held(path, alive=None):
     """Whether another pass holds the lock: its file names a process that is still running."""
     try:
@@ -143,7 +167,7 @@ def _alive(pid):
         return False
 
 
-def tick(env=None, clock=None, look=probe, passer=run_pass, alive=None):
+def tick(env=None, clock=None, look=probe, passer=run_pass, alive=None, grader=None):
     """One tick. Gives what it did (see decide)."""
     own = inbox.own_dir('capture-one', env)
     state_file = os.path.join(own, 'auto-state.json')
@@ -155,9 +179,11 @@ def tick(env=None, clock=None, look=probe, passer=run_pass, alive=None):
     running, cpu = look()
     lock = os.path.join(own, 'pass.lock')
     did = decide(state, settings, now, running, cpu, lock_held(lock, alive))
+    grader = grader or start_report_card
     if did == 'end':
         state.update({'open': False, 'closed': at})
         _drop(os.path.join(own, MARKER))
+        grader()
     elif did == 'pass':
         os.makedirs(own, exist_ok=True)
         with open(lock, 'w', encoding='utf-8') as out:

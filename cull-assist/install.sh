@@ -51,7 +51,8 @@ fetch "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_land
 
 # 4. The program itself (copied, so Capture One never has to reach into OneDrive)
 mkdir -p "$SUP/app"
-rsync -a --delete --exclude "__pycache__" "$HERE/cull_assist.py" "$HERE/cullassist" "$SUP/app/"
+rsync -a --delete --exclude "__pycache__" "$HERE/cull_assist.py" "$HERE/report_card.py" "$HERE/cullassist" \
+  "$HERE/../shared/brain_inbox.py" "$SUP/app/"
 
 # 5. The Capture One Scripts menu items
 build_script() {  # sample mode true/false, output name
