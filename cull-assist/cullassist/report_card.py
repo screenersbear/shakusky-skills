@@ -395,7 +395,7 @@ def spread(values):
         round(q(f), 1) for f in (0, 0.25, 0.5, 0.75, 1))
 
 
-def review_text(sessions, graded, suggestions, settings_path, at):
+def review_text(sessions, graded, suggestions, settings_path, at, changes=()):
     """The review as Markdown. sessions: [{date, shots, graded, agree}]."""
     by_mark, by_reason = tally(graded)
     out = ["# Cull Assist report card", "",
@@ -405,6 +405,11 @@ def review_text(sessions, graded, suggestions, settings_path, at):
            "## Sessions", "", "| Checked | Frames in report | Frames he rated | Agreed |", "| --- | --- | --- | --- |"]
     for s in sessions:
         out.append("| %s | %d | %d | %s |" % (s["date"], s["shots"], s["graded"], pct(s["agree"], s["graded"])))
+    if changes:
+        out += ["", "## Tuned itself this time", ""]
+        out += ["- `%s.%s` %g → %g (%s): %d frames now match his stars better, %d worse."
+                % (c["section"], c["key"], c["now"], c["to"], c["words"], c["good"], c["bad"]) for c in changes]
+        out += ["", "The suggestions below were worked out with the numbers before this change."]
     out += ["", "## By her mark", ""]
     for mark in MARKS:
         if by_mark.get(mark):
@@ -472,16 +477,17 @@ def folder_key(folder):
 
 
 def run(reports=None, seen_path=None, settings=None, settings_path="settings.toml", review_path=None,
-        env=None, clock=None):
-    """Grade every rated session, write the review and each report-card.csv, and hand Mother what changed.
-    Gives a short summary in words."""
+        env=None, clock=None, tune_path=None):
+    """Grade every rated session, write the review and each report-card.csv, tune the settings file at tune_path
+    when a newly rated session clearly calls for it (tuning.py), and hand Mother what changed. Gives a short summary
+    in words."""
     env = os.environ if env is None else env
     at = _brain.now_iso(clock)
     own = _brain.own_dir(APP_ID, env)
     seen = _brain.load_json(seen_path or os.path.join(_brain.own_dir("capture-one", env), "seen.json"), {})
     sent = _brain.load_json(os.path.join(own, "sent.json"), {})
     switches = _brain.load_json(os.path.join(own, "switches.json"), {})
-    sessions, everything, notes, actions, waiting = [], [], [], [], 0
+    sessions, everything, notes, actions, waiting, keys = [], [], [], [], 0, []
     for folder in report_folders(reports):
         frames = read_report(folder / "report.csv")
         graded = grade(frames, his_marks(seen, [f["name"] for f in frames]))
@@ -489,6 +495,7 @@ def run(reports=None, seen_path=None, settings=None, settings_path="settings.tom
             waiting += 1
             continue
         key = folder_key(folder)
+        keys.append(key)
         try:
             frames_csv(graded, folder / "report-card.csv")
         except OSError:
@@ -505,24 +512,29 @@ def run(reports=None, seen_path=None, settings=None, settings_path="settings.tom
     if not sessions:
         return "No session rated yet (%d report%s waiting for your stars)." % (waiting, "" if waiting == 1 else "s")
     suggestions = suggest(everything, settings or {})
-    review = review_text(sessions, everything, suggestions, settings_path, at)
+    changes = []
+    if tune_path:
+        from . import tuning
+        changes = tuning.tune(everything, settings or {}, keys, tune_path, own)
+        notes += tuning.lessons(changes, at)
+    review = review_text(sessions, everything, suggestions, settings_path, at, changes)
     try:
         path = Path(review_path or REVIEW_FILE)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(review, encoding="utf-8")
     except OSError:
         pass
-    if notes or actions:  # running lessons go with new grades only, so an unchanged run sends nothing
+    if notes or actions:  # running lessons go with new grades or a change, so an unchanged run sends nothing
         notes += overall_lessons(everything, at) + line_lessons(suggestions, at)
         app = _brain.app_json(APP_ID, NAME, BLURB, KINDS, switches)
         if _brain.hand_over(app, notes, actions, _brain.connected_dir(env), clock):
             _brain.save_json(os.path.join(own, "sent.json"), sent)
     agree = sum(s["agree"] for s in sessions)
     graded_count = sum(s["graded"] for s in sessions)
-    return ("%d session%s rated: your stars agreed with %s of Cull Assist's marks. %d suggestion%s. Review: %s"
-            % (len(sessions), "" if len(sessions) == 1 else "s", pct(agree, graded_count),
-               sum(1 for s in suggestions if s["best"]), "" if sum(1 for s in suggestions if s["best"]) == 1 else "s",
-               review_path or REVIEW_FILE))
+    ideas = sum(1 for s in suggestions if s["best"])
+    return ("%d session%s rated: your stars agreed with %s of Cull Assist's marks. %d suggestion%s.%s Review: %s"
+            % (len(sessions), "" if len(sessions) == 1 else "s", pct(agree, graded_count), ideas,
+               "" if ideas == 1 else "s", tuning.words(changes) if changes else "", review_path or REVIEW_FILE))
 
 
 def kinds_text(env=None):

@@ -95,8 +95,8 @@ the two scripts in `~/Library/Scripts/Capture One Scripts` and, if you like, `~/
 
 ## Report card: does it get better?
 
-Not on its own. Cull Assist only gets better when its settings change, and the report card says which ones should.
-After you rate a session your own way, it compares every frame Cull Assist marked with your stars and colour tags now:
+Yes. After you rate a session your own way, the report card compares every frame Cull Assist marked with your stars
+and colour tags now, and tunes the settings toward your stars on its own:
 
 - her **1 stars**: kept as a proof, raised to 2 to 5, or taken back to none;
 - her **orange, purple and blue**: left unrated (she was right) or used anyway (you overruled her), and which of
@@ -124,6 +124,15 @@ What it makes:
   Suggestions are first guesses: try them on a Sample before keeping them.
 - `report-card.csv` beside each report: every frame, her mark, your stars and the outcome (with file names; stays on
   your Mac).
+
+**Tuning itself.** After each newly rated session, it may move a settings line one small step (10 or 20%) toward
+your stars, in `~/Pictures/Cull Assist/settings.toml`. Only the lines the review tests, only when at least 5 frames back
+the change and they outnumber the frames it would get wrong 3 to 1, and only once per new session, so it never keeps
+nudging on the same shoots. Every change keeps a copy of the file before it (`settings history/`), adds a line to
+`Tuning log.md` (both beside `settings.toml`), and tells Mother. The next Cull Assist run uses the new numbers.
+
+    report_card.py undo        put the settings back as they were before its last change
+    report_card.py auto off    stop it tuning; it only suggests (auto on to start again)
 
 Your stars come from what Notes for Mother last saw in Capture One, so it needs Notes for Mother installed and a pass
 over the collections you rated (it reads every collection it has seen, Capture folder and Selects alike).
