@@ -5,7 +5,7 @@
   "code": "SC",
   "color": "#A982A6",
   "kind": "scripts",
-  "blurb": "Cull Assist, the Capture One and Resolve notes for Mother, and the Resolve dead footage tools.",
+  "blurb": "Cull Assist and its report card, the Capture One and Resolve notes for Mother, and the Resolve dead footage tools.",
   "app": null,
   "install": "bash cull-assist/install.sh && bash capture-one/install.sh && bash resolve/install.sh",
   "version": {
@@ -16,6 +16,10 @@
     {
       "folder": "cull-assist",
       "name": "Cull Assist: picks and reasons"
+    },
+    {
+      "folder": "cull-report-card",
+      "name": "Cull Assist report card: where your stars agreed with her marks"
     },
     {
       "folder": "capture-one",
@@ -67,6 +71,16 @@
       "installed": "~/Library/Scripts/Capture One Scripts/Cull Assist – Sample.scpt",
       "install": "bash cull-assist/install.sh",
       "feeds": "cull-assist"
+    },
+    {
+      "id": "cull-assist-report-card",
+      "name": "Cull Assist report card",
+      "program": "Capture One",
+      "does": "After you rate a session, grades Cull Assist's marks against your stars and suggests better settings.",
+      "source": "cull-assist/report_card.py",
+      "installed": "~/Library/Application Support/Cull Assist/app/report_card.py",
+      "install": "bash cull-assist/install.sh",
+      "feeds": "cull-report-card"
     },
     {
       "id": "capture-one-notes",

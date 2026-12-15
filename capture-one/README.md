@@ -14,7 +14,9 @@ by hand.
 - While Capture One is open, `capture_one_auto.py` runs the same read-only pass as the menu item once every interval
   (5 minutes to start). It skips a tick while Capture One is working hard (exporting or processing) or the last pass
   is still running, so you never wait on it.
-- On the first tick after Capture One closes, it closes the session. What the last pass read is already in
+- On the first tick after Capture One closes, it closes the session, and starts Cull Assist's report card in the
+  background (when Cull Assist is installed): it grades Cull Assist's marks against your stars (see
+  `../cull-assist/README.md`). For that, what a pass saw keeps each frame's file name. What the last pass read is already in
   Mother's inbox; changes made in the last minutes before quitting are read the next time Capture One is open, when
   they still show as changed (a shorter interval narrows that gap).
 - No pop-ups and no focus stealing. macOS asks once, the first time it runs with Capture One open, whether

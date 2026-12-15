@@ -127,11 +127,12 @@ def changes(seen, now, at, known, marks=None):
 
 
 def remember(seen, now):
-    """What it saw, kept for next time; an edit is kept as what was sent."""
+    """What it saw, kept for next time; an edit is kept as what was sent. The name is kept for Cull Assist's report
+    card, which matches his stars to her marks by file name."""
     out = dict(seen)
     for vid, one in now.items():
         sent = edit_context(one['settings'], one['styles']) if one['settings'] is not None else (seen.get(vid) or {}).get('sent')
-        out[vid] = {'rating': one['rating'], 'color': one['color'], 'pick': one['pick'], 'sent': sent}
+        out[vid] = {'name': one['name'], 'rating': one['rating'], 'color': one['color'], 'pick': one['pick'], 'sent': sent}
     return out
 
 

@@ -87,6 +87,12 @@ class TestRuns(Folders):
         for line in got['actions']:
             self.assertEqual(set(line) - {'context'}, {'v', 'at', 'app', 'kind', 'action', 'item'})
 
+    def test_names_are_kept_for_the_report_card(self):
+        self.run_with([row('v1', 'A.CR3', 3, 1)])
+        with open(os.path.join(self.env['SHAKUSKY_SKILLS_DIR'], 'capture-one', 'seen.json'), encoding='utf-8') as got:
+            seen = json.load(got)
+        self.assertEqual(seen['Wedding / All Images']['v1'], {'name': 'A.CR3', 'rating': 3, 'color': 1, 'pick': False, 'sent': None})
+
     def test_marks_cull_assist_set_are_not_sent_as_his(self):
         marks = os.path.join(self.tmp.name, 'cull')
         os.makedirs(marks)

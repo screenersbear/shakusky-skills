@@ -6,6 +6,7 @@ import json
 import os
 import sys
 import tempfile
+import time
 import unittest
 from datetime import datetime, timedelta, timezone
 
@@ -86,6 +87,11 @@ class Tick(unittest.TestCase):
         self.env = {'BRAIN_CONNECTED_DIR': os.path.join(self.dir, 'connected'), 'SHAKUSKY_SKILLS_DIR': os.path.join(self.dir, 'skills')}
         self.own = os.path.join(self.dir, 'skills', 'capture-one')
         self.passes = 0
+        self.graded = 0
+
+    def grader(self):
+        self.graded += 1
+        return True
 
     def passer(self):
         self.passes += 1
@@ -93,7 +99,7 @@ class Tick(unittest.TestCase):
         return True
 
     def tick(self, running, cpu=5.0, when=NOW):
-        return auto.tick(self.env, lambda: when, lambda: (running, cpu), self.passer, alive=lambda pid: True)
+        return auto.tick(self.env, lambda: when, lambda: (running, cpu), self.passer, alive=lambda pid: True, grader=self.grader)
 
     def status(self):
         with open(auto.status_path(self.env)) as got:
@@ -115,10 +121,13 @@ class Tick(unittest.TestCase):
         self.assertEqual(self.status()['did'], 'busy')
         self.assertEqual(self.tick(True, when=NOW + timedelta(minutes=6)), 'pass')
         self.assertEqual(self.passes, 2)
+        self.assertEqual(self.graded, 0)
         self.assertEqual(self.tick(False, when=NOW + timedelta(minutes=7)), 'end')
+        self.assertEqual(self.graded, 1)  # the report card grades the session once it closes
         self.assertFalse(os.path.exists(os.path.join(self.own, auto.MARKER)))
         self.assertEqual(self.status()['open'], False)
         self.assertEqual(self.tick(False, when=NOW + timedelta(minutes=8)), 'idle')
+        self.assertEqual(self.graded, 1)
 
     def test_the_last_note_is_reported(self):
         os.makedirs(self.own)
@@ -177,6 +186,20 @@ class LastNote(unittest.TestCase):
         self.assertTrue(c1.run_read(tsv, 'Cat / All', env))
         with open(stamp) as got:
             self.assertRegex(json.load(got)['at'], r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$')
+
+
+class ReportCard(unittest.TestCase):
+    def test_not_started_without_cull_assist(self):
+        self.assertFalse(auto.start_report_card([os.path.join(tempfile.mkdtemp(), 'no-such-python')]))
+
+    def test_started_in_the_background_without_waiting(self):
+        out = os.path.join(tempfile.mkdtemp(), 'ran')
+        self.assertTrue(auto.start_report_card(['/bin/sh', '-c', 'echo yes > "%s"' % out]))
+        for _ in range(50):
+            if os.path.exists(out):
+                break
+            time.sleep(0.05)
+        self.assertTrue(os.path.exists(out))
 
 
 if __name__ == '__main__':

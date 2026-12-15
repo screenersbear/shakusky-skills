@@ -93,6 +93,41 @@ Python 3.12, the face models and the two Scripts menu items. It needs no admin p
 To remove Cull Assist, delete `~/Library/Application Support/Cull Assist`, `~/Library/Caches/Cull Assist`,
 the two scripts in `~/Library/Scripts/Capture One Scripts` and, if you like, `~/Pictures/Cull Assist`.
 
+## Report card: does it get better?
+
+Not on its own. Cull Assist only gets better when its settings change, and the report card says which ones should.
+After you rate a session your own way, it compares every frame Cull Assist marked with your stars and colour tags now:
+
+- her **1 stars**: kept as a proof, raised to 2 to 5, or taken back to none;
+- her **orange, purple and blue**: left unrated (she was right) or used anyway (you overruled her), and which of
+  them became finals (5 stars, or red or yellow).
+
+A session counts as rated once you have clearly rated it yourself (a 2 to 5, a red or yellow tag, or one of her marks
+undone). Until then it waits. Re-runs of the same session use the newest report; samples are skipped.
+
+It runs on its own each time Capture One closes (Notes for Mother starts it in the background), or by hand:
+
+```bash
+"$HOME/Library/Application Support/Cull Assist/venv/bin/python" "$HOME/Library/Application Support/Cull Assist/app/report_card.py"
+```
+
+What it makes:
+
+- **For Mother**, in her inbox as app `cull-report-card`: lessons on how often you agreed with each mark and each
+  reason ("When Cull Assist marks a frame for missed focus, you still use it 4 of 5 times"), one line per frame you
+  overruled (file name, her mark, its reason, your stars), and which settings line your stars suggest changing. Each
+  kind has a switch (`report_card.py kinds`, `report_card.py switch overrules off`). A session is sent again only when
+  your stars on it change, and then only the frames that changed.
+- **For retuning**, `~/Pictures/Cull Assist/Report card.md`: agreement by mark and by reason, how her burst picks held
+  up, and for each settings line the measured numbers of the frames you used and left, with a suggested number when at
+  least 3 frames back one. It has no file or session names, so you can hand it to Claude to rebuild the thresholds.
+  Suggestions are first guesses: try them on a Sample before keeping them.
+- `report-card.csv` beside each report: every frame, her mark, your stars and the outcome (with file names; stays on
+  your Mac).
+
+Your stars come from what Notes for Mother last saw in Capture One, so it needs Notes for Mother installed and a pass
+over the collections you rated (it reads every collection it has seen, Capture folder and Selects alike).
+
 ## Mother
 
 Mother (shakusky's brain) reads the reports in `~/Pictures/Cull Assist/Reports` (each shot's mark and why), and at
